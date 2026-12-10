@@ -49,8 +49,8 @@ export function CartProvider({ children }) {
     cart,
     busy,
     refresh,
-    add: async (productId, qty = 1) => {
-      const ok = await run(() => api.post("/cart/items", { productId, qty }));
+    add: async (productId, qty = 1, options = {}) => {
+      const ok = await run(() => api.post("/cart/items", { productId, qty, ...options }));
       if (ok) ui.setCartOpen(true); // slide the cart open so the customer sees it
       return ok;
     },

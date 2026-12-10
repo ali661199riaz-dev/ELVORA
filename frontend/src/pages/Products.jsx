@@ -8,11 +8,15 @@ import { EmptyState, ErrorBox } from "../components/Ui";
 import AutoVideo from "../components/AutoVideo";
 
 const CATEGORY_BANNER = {
-  Electronics: { video: "/videos/electronics.mp4", text: "Phones, earbuds, smart watches, laptops and more." },
+  Electronics: { video: "/videos/electronics.mp4", text: "Phones, tablets, earbuds, smart watches, laptops and more." },
   Clothing: { video: "/videos/clothing.mp4", text: "Everyday style for men, women and the whole family." },
   Home: { video: "/videos/home.mp4", text: "Kitchen helpers, bedding and lighting for a cosy home." },
   Books: { video: "/videos/books.mp4", text: "Novels, programming, self-help, kids' stories and more." },
   Beauty: { video: "/videos/beauty-products.mp4", text: "Skin care, fragrances and make-up from trusted brands." },
+  Accessories: { video: "/videos/accessories.mp4", text: "Watches, sunglasses, handbags and jewellery." },
+  Sports: { video: "/videos/sports.mp4", text: "Cricket, football, tennis and everything to stay active." },
+  Groceries: { video: "/videos/groceries.mp4", text: "Fresh fruit, vegetables, pantry staples and drinks." },
+  Furniture: { video: "/videos/furniture.mp4", text: "Sofas, beds, tables and chairs, delivered and assembled." },
 };
 
 const SORT_OPTIONS = [

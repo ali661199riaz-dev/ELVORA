@@ -3,7 +3,7 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import ProductImage from "../components/ProductImage";
 import { EmptyState } from "../components/Ui";
 import { useCart } from "../context/CartContext";
-import { money } from "../utils";
+import { money, optionText } from "../utils";
 
 export default function Cart() {
   const { cart, setQty, remove, busy } = useCart();
@@ -33,6 +33,7 @@ export default function Cart() {
                 <div className="flex justify-between gap-3">
                   <div>
                     <Link to={"/product/" + i.productId} className="font-semibold text-slate-900 hover:text-brand-600">{i.title}</Link>
+                    {optionText(i.options) && <span className="block text-xs font-normal text-slate-500">{optionText(i.options)}</span>}
                     <div className="mt-0.5 text-sm text-slate-500">
                       {money(i.finalPrice)} each
                       {i.discount > 0 && <span className="ml-2 text-xs text-slate-400 line-through">{money(i.price)}</span>}

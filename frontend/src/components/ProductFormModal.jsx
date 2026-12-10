@@ -4,7 +4,7 @@ import { api, uploadImage } from "../api";
 import { ErrorBox, Modal } from "./Ui";
 import { useToast } from "../context/ToastContext";
 
-const CATEGORIES = ["Electronics", "Clothing", "Home", "Books", "Beauty"];
+const CATEGORIES = ["Electronics", "Clothing", "Home", "Books", "Beauty", "Accessories", "Sports", "Groceries", "Furniture"];
 
 // One form for adding / editing a product. Used by the seller and by the admin.
 //   endpoints: { create: "/seller/products", update: (id) => "/seller/products/" + id }

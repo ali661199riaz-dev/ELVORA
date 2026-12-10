@@ -6,7 +6,7 @@ import { EmptyState, ErrorBox, Spinner, StatusBadge } from "../components/Ui";
 import { useToast } from "../context/ToastContext";
 import { useConfirm } from "../context/ConfirmContext";
 import { Check, FileText, Truck, ThumbsUp } from "lucide-react";
-import { dateText, money } from "../utils";
+import { dateText, money, optionText, PAYMENT_LABEL } from "../utils";
 
 const STEPS = [
   ["confirmed", "Confirmed", Check],
@@ -103,6 +103,7 @@ export default function Orders() {
                   {o.items.map((i) => (
                     <li key={i.productId} className="flex items-center justify-between gap-3 py-2 text-sm">
                       <Link to={"/product/" + i.productId} className="text-slate-800 hover:text-brand-600">{i.title}</Link>
+                      {optionText(i.options) && <span className="block text-xs font-normal text-slate-500">{optionText(i.options)}</span>}
                       <span className="shrink-0 text-slate-500">{i.qty} x {money(i.price)}</span>
                     </li>
                   ))}
@@ -112,7 +113,7 @@ export default function Orders() {
                 )}
                 <Tracking status={o.status} />
                 <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-                  <span>Ship to: {o.shippingAddress.street}, {o.shippingAddress.city} | {o.paymentMethod === "cod" ? "Cash on delivery" : "Simulated card"}</span>
+                  <span>Ship to: {o.shippingAddress.street}, {o.shippingAddress.city} | {PAYMENT_LABEL[o.paymentMethod] || o.paymentMethod}</span>
                   <Link to={"/orders/" + o._id + "/invoice"} className="btn-outline btn-sm"><FileText className="h-3.5 w-3.5" /> Invoice</Link>
                   {["pending", "confirmed"].includes(o.status) && (
                     <button className="btn-outline btn-sm !border-red-200 !text-red-600 hover:!bg-red-50" disabled={cancelling === o._id} onClick={() => cancel(o)}>

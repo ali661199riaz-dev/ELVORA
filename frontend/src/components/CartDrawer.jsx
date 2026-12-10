@@ -4,7 +4,7 @@ import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import ProductImage from "./ProductImage";
 import { useCart } from "../context/CartContext";
 import { useUi } from "../context/UiContext";
-import { money } from "../utils";
+import { money, optionText } from "../utils";
 
 // Slides in from the right whenever something is added to the cart
 export default function CartDrawer() {
@@ -60,6 +60,7 @@ export default function CartDrawer() {
                   <div className="flex min-w-0 flex-1 flex-col justify-between">
                     <div className="flex justify-between gap-2">
                       <span className="line-clamp-2 text-sm font-semibold text-slate-900">{i.title}</span>
+                      {optionText(i.options) && <span className="block text-xs font-normal text-slate-500">{optionText(i.options)}</span>}
                       <button className="text-slate-400 hover:text-red-600" disabled={busy} onClick={() => remove(i.productId)} aria-label="Remove">
                         <Trash2 className="h-4 w-4" />
                       </button>

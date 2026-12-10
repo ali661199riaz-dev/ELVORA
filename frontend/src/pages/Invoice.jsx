@@ -4,7 +4,7 @@ import { ArrowLeft, Printer } from "lucide-react";
 import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
 import { ErrorBox, Spinner } from "../components/Ui";
-import { dateText, money } from "../utils";
+import { dateText, money, optionText, PAYMENT_LABEL } from "../utils";
 import Logo from "../components/Logo";
 
 // Printable invoice. "Print / Save as PDF" opens the browser print window.
@@ -55,7 +55,7 @@ export default function Invoice() {
           <div>
             <div className="mb-1 text-xs font-semibold uppercase text-slate-400">Details</div>
             <div className="text-slate-600">Status: <span className="font-medium capitalize text-slate-800">{order.status}</span></div>
-            <div className="text-slate-600">Payment: <span className="font-medium text-slate-800">{order.paymentMethod === "cod" ? "Cash on delivery" : "Card (simulated)"}</span></div>
+            <div className="text-slate-600">Payment: <span className="font-medium text-slate-800">{PAYMENT_LABEL[order.paymentMethod] || order.paymentMethod}</span></div>
           </div>
         </div>
 
@@ -68,7 +68,7 @@ export default function Invoice() {
           <tbody className="divide-y divide-slate-100">
             {order.items.map((i) => (
               <tr key={i.productId}>
-                <td className="px-3 py-2.5">{i.title}</td>
+                <td className="px-3 py-2.5">{i.title}{optionText(i.options) && <span className="block text-xs font-normal text-slate-500">{optionText(i.options)}</span>}</td>
                 <td className="px-3 py-2.5 text-right">{i.qty}</td>
                 <td className="px-3 py-2.5 text-right">{money(i.price)}</td>
                 <td className="px-3 py-2.5 text-right">{money(i.qty * i.price)}</td>

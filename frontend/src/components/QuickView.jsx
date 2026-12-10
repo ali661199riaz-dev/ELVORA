@@ -7,7 +7,7 @@ import WishlistButton from "./WishlistButton";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useUi } from "../context/UiContext";
-import { money } from "../utils";
+import { money, needsSize } from "../utils";
 
 // A pop-up window with the main product details (opened with the eye button on a product card)
 export default function QuickView() {
@@ -27,6 +27,10 @@ export default function QuickView() {
     if (!user) {
       close();
       return navigate("/login", { state: { from: "/product/" + p._id } });
+    }
+    if (needsSize(p)) {
+      close();
+      return navigate("/product/" + p._id);
     }
     if (await add(p._id, qty)) close();
   };
@@ -60,7 +64,7 @@ export default function QuickView() {
                 <button className="p-2.5 hover:bg-slate-100" disabled={qty >= p.stock} onClick={() => setQty(qty + 1)}><Plus className="h-4 w-4" /></button>
               </div>
               <button className="btn-primary flex-1" disabled={outOfStock || busy} onClick={onAdd}>
-                <ShoppingCart className="h-4 w-4" /> Add to cart
+                <ShoppingCart className="h-4 w-4" /> {needsSize(p) ? "Choose size" : "Add to cart"}
               </button>
               <WishlistButton productId={p._id} className="!border !border-slate-200" />
             </div>

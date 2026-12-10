@@ -1,5 +1,5 @@
 const express = require("express");
-const { Product, Order, InventoryLog, User } = require("../models");
+const { Product, Order, InventoryLog, User, ProductQuestion } = require("../models");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { BusinessError } = require("../utils/errors");
 const { escapeRegex, toObjectId, pageParams, clearCache } = require("../utils/helpers");
@@ -9,6 +9,30 @@ const { LOW_STOCK_LIMIT } = require("../triggers");
 
 const router = express.Router();
 router.use(requireAuth, requireRole("seller"));
+
+// GET /api/seller/questions : customer questions about my products (unanswered first)
+router.get("/questions", async (req, res) => {
+  const sellerId = toObjectId(req.user.id);
+  const products = await Product.find({ sellerId }).select("_id title").lean();
+  const titles = new Map(products.map((p) => [String(p._id), p.title]));
+  const rows = await ProductQuestion.find({ productId: { $in: products.map((p) => p._id) } })
+    .sort({ answeredAt: 1, createdAt: -1 })
+    .limit(50)
+    .populate("userId", "name")
+    .lean();
+  res.json({
+    unanswered: rows.filter((q) => !q.answer).length,
+    items: rows.map((q) => ({
+      id: q._id,
+      productId: q.productId,
+      productTitle: titles.get(String(q.productId)) || "Product",
+      question: q.question,
+      answer: q.answer || null,
+      createdAt: q.createdAt,
+      userName: q.userId ? q.userId.name : "Customer",
+    })),
+  });
+});
 
 // GET /api/seller/stats
 router.get("/stats", async (req, res) => {

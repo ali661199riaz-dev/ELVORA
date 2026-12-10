@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
-import { CheckCircle2, CreditCard, Tag, Wallet, X } from "lucide-react";
+import { CheckCircle2, CreditCard, Smartphone, Tag, Wallet, X } from "lucide-react";
 import { api } from "../api";
 import { ErrorBox } from "../components/Ui";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
-import { money } from "../utils";
+import { PAYMENT_LABEL, money, optionText } from "../utils";
+
+const WALLETS = ["jazzcash", "easypaisa"];
 
 export default function Checkout() {
   const { user } = useAuth();
@@ -15,6 +17,7 @@ export default function Checkout() {
   const a = (user && user.address) || {};
   const [form, setForm] = useState({ street: a.street || "", city: a.city || "", country: a.country || "Pakistan" });
   const [payment, setPayment] = useState("cod");
+  const [wallet, setWallet] = useState((user && user.phone) || ""); // demo only: never sent or saved
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(null);
@@ -55,6 +58,10 @@ export default function Checkout() {
   const placeOrder = async (e) => {
     e.preventDefault();
     setError("");
+    if (WALLETS.includes(payment) && !/^03\d{2}-?\d{7}$/.test(wallet.trim())) {
+      setError("Please enter your " + PAYMENT_LABEL[payment].replace(" (demo)", "") + " mobile number, like 0300-1234567");
+      return;
+    }
     setPlacing(true);
     try {
       const d = await api.post("/orders/checkout", { shippingAddress: form, paymentMethod: payment, couponCode: coupon ? coupon.code : undefined });
@@ -89,7 +96,7 @@ export default function Checkout() {
           <p className="font-mono text-sm font-semibold text-slate-800">{done._id}</p>
           <p className="mt-4 text-3xl font-extrabold text-slate-900">{money(done.total)}</p>
           {done.discount > 0 && <p className="mt-1 text-sm font-medium text-emerald-600">You saved {money(done.discount)} with {done.couponCode}</p>}
-          <p className="mt-1 text-sm text-slate-500">{payment === "cod" ? "Pay when it arrives (cash on delivery)" : "Paid with the simulated card"}</p>
+          <p className="mt-1 text-sm text-slate-500">{payment === "cod" ? "Pay when it arrives (cash on delivery)" : "Paid with " + PAYMENT_LABEL[payment] + " - no real money was charged"}</p>
           <div className="mt-8 flex justify-center gap-3">
             <Link to="/orders" className="btn-primary">View my orders</Link>
             <Link to="/products" className="btn-outline">Keep shopping</Link>
@@ -136,7 +143,9 @@ export default function Checkout() {
             <div className="grid gap-3 sm:grid-cols-2">
               {[
                 ["cod", Wallet, "Cash on delivery", "Pay when you receive the order"],
-                ["simulated", CreditCard, "Card (simulated)", "Demo payment, no real money"],
+                ["simulated", CreditCard, "Debit / credit card", "Demo payment, no real money"],
+                ["jazzcash", Smartphone, "JazzCash", "Mobile wallet (demo)"],
+                ["easypaisa", Smartphone, "Easypaisa", "Mobile wallet (demo)"],
               ].map(([value, Icon, title, text]) => (
                 <label
                   key={value}
@@ -151,6 +160,15 @@ export default function Checkout() {
                 </label>
               ))}
             </div>
+            {WALLETS.includes(payment) && (
+              <div className="anim-slide-up mt-4 rounded-xl bg-slate-50 p-4">
+                <label className="label">{PAYMENT_LABEL[payment].replace(" (demo)", "")} mobile number</label>
+                <input className="input" inputMode="tel" placeholder="0300-1234567" value={wallet} onChange={(e) => setWallet(e.target.value)} />
+                <p className="mt-2 text-xs text-slate-500">
+                  Demo payment: no money is taken and the number is not saved. In a live store you would approve the payment in your {PAYMENT_LABEL[payment].replace(" (demo)", "")} app.
+                </p>
+              </div>
+            )}
           </section>
         </div>
 
@@ -159,7 +177,7 @@ export default function Checkout() {
           <ul className="max-h-64 space-y-3 overflow-y-auto pr-1">
             {cart.items.map((i) => (
               <li key={i.productId} className="flex justify-between gap-3 text-sm">
-                <span className="text-slate-700">{i.title} <span className="text-slate-400">x {i.qty}</span></span>
+                <span className="text-slate-700">{i.title} <span className="text-slate-400">x {i.qty}</span>{optionText(i.options) && <span className="block text-xs font-normal text-slate-500">{optionText(i.options)}</span>}</span>
                 <span className="font-medium text-slate-900">{money(i.lineTotal)}</span>
               </li>
             ))}

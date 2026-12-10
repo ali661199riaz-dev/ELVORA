@@ -31,6 +31,7 @@ async function cartView(userId) {
       finalPrice: price,
       stock: p.stock,
       qty: r.qty,
+      options: r.options && (r.options.size || r.options.color) ? r.options : null,
       lineTotal: price * r.qty,
     });
   }
@@ -45,7 +46,21 @@ router.get("/", async (req, res) => {
   res.json(await cartView(req.user.id));
 });
 
-// POST /api/cart/items  { productId, qty }
+// Size / colour the customer picked (only values the product really offers)
+function pickOptions(product, body) {
+  const a = product.attributes || {};
+  const out = {};
+  if (Array.isArray(a.sizes) && a.sizes.length) {
+    if (!a.sizes.includes(String(body.size))) throw new BusinessError("Please choose a size");
+    out.size = String(body.size);
+  }
+  if (Array.isArray(a.colors) && a.colors.length) {
+    out.color = a.colors.includes(String(body.color)) ? String(body.color) : a.colors[0];
+  }
+  return out;
+}
+
+// POST /api/cart/items  { productId, qty, size?, color? }
 router.post("/items", async (req, res) => {
   const productId = toObjectId(req.body.productId, "product id");
   const qty = parseInt(req.body.qty, 10) || 1;
@@ -58,10 +73,13 @@ router.post("/items", async (req, res) => {
   let cart = await Cart.findOne({ userId: req.user.id });
   if (!cart) cart = new Cart({ userId: req.user.id, items: [] });
 
+  const options = pickOptions(product, req.body);
   const line = cart.items.find((i) => String(i.productId) === String(productId));
   const newQty = Math.min((line ? line.qty : 0) + qty, product.stock);
-  if (line) line.qty = newQty;
-  else cart.items.push({ productId, qty: newQty });
+  if (line) {
+    line.qty = newQty;
+    line.options = options; // the latest choice wins
+  } else cart.items.push({ productId, qty: newQty, options });
   await cart.save();
 
   res.status(201).json(await cartView(req.user.id));

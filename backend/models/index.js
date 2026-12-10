@@ -53,6 +53,9 @@ const Product = mongoose.model(
   )
 );
 
+// Cash on delivery, demo card, and demo JazzCash / Easypaisa mobile wallets
+const PAYMENT_METHODS = ["cod", "simulated", "jazzcash", "easypaisa"];
+
 const Cart = mongoose.model(
   "Cart",
   new Schema(
@@ -63,6 +66,8 @@ const Cart = mongoose.model(
           _id: false,
           productId: { type: Schema.Types.ObjectId, ref: "Product", required: true },
           qty: { type: Number, required: true, min: 1, validate: Number.isInteger },
+          // chosen size / colour for clothing and shoes
+          options: { size: String, color: String },
         },
       ],
     },
@@ -84,6 +89,7 @@ const Order = mongoose.model(
             title: { type: String, required: true },
             qty: { type: Number, required: true, min: 1 },
             price: { type: Number, required: true, min: 0 },
+            options: { size: String, color: String },
           },
         ],
         validate: (v) => v.length > 0,
@@ -99,9 +105,24 @@ const Order = mongoose.model(
         city: { type: String, required: true },
         country: { type: String, required: true },
       },
-      paymentMethod: { type: String, enum: ["cod", "simulated"], required: true },
+      paymentMethod: { type: String, enum: PAYMENT_METHODS, required: true },
     },
     { timestamps: { createdAt: true, updatedAt: false } }
+  )
+);
+
+// Customer questions about a product, answered by its seller
+const ProductQuestion = mongoose.model(
+  "ProductQuestion",
+  new Schema(
+    {
+      productId: { type: Schema.Types.ObjectId, ref: "Product", required: true, index: true },
+      userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+      question: { type: String, required: true, trim: true, minlength: 5, maxlength: 300 },
+      answer: { type: String, trim: true, maxlength: 500 },
+      answeredAt: Date,
+    },
+    { timestamps: { createdAt: true, updatedAt: false }, collection: "product_questions" }
   )
 );
 
@@ -227,5 +248,5 @@ const PasswordReset = mongoose.model(
 module.exports = {
   PasswordReset,
   User, Product, Cart, Order, Review, InventoryLog, Alert, StockAudit,
-  Coupon, CouponUsage, Wishlist, ContactMessage,
+  Coupon, CouponUsage, Wishlist, ContactMessage, ProductQuestion, PAYMENT_METHODS,
 };

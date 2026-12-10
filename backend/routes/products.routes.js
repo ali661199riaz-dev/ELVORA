@@ -1,5 +1,6 @@
 const express = require("express");
-const { Product, Review, User } = require("../models");
+const { Product, Review, User, ProductQuestion } = require("../models");
+const { rateLimit } = require("../middleware/security");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { BusinessError } = require("../utils/errors");
 const { escapeRegex, toObjectId, pageParams, cached } = require("../utils/helpers");
@@ -30,6 +31,23 @@ async function withRatings(products) {
       finalPrice: finalPrice(p.price, p.discount),
       rating: s ? Math.round(s.avg * 10) / 10 : 0,
       reviewCount: s ? s.count : 0,
+    };
+  });
+}
+
+// Seller scorecard shown on the product page: rating across ALL the seller's products
+function sellerStats(sellerId) {
+  return cached("seller:" + sellerId, 10 * 60 * 1000, async () => {
+    const ids = await Product.find({ sellerId }).distinct("_id");
+    const [r] = await Review.aggregate([
+      { $match: { productId: { $in: ids } } },
+      { $group: { _id: null, avg: { $avg: "$rating" }, count: { $sum: 1 }, positive: { $sum: { $cond: [{ $gte: ["$rating", 4] }, 1, 0] } } } },
+    ]);
+    return {
+      products: ids.length,
+      rating: r ? Math.round(r.avg * 10) / 10 : 0,
+      reviews: r ? r.count : 0,
+      positive: r && r.count ? Math.round((r.positive / r.count) * 100) : 0,
     };
   });
 }
@@ -131,18 +149,79 @@ router.get("/:id", async (req, res) => {
   const product = await Product.findById(id).lean();
   if (!product) throw new BusinessError("Product not found", 404);
 
-  const [seller, related] = await Promise.all([
-    User.findById(product.sellerId).select("name store").lean(),
-    Product.find({ category: product.category, _id: { $ne: id }, stock: { $gt: 0 } }).limit(4).lean(),
+  const [seller, relatedPool] = await Promise.all([
+    User.findById(product.sellerId).select("name store address createdAt").lean(),
+    Product.aggregate([{ $match: { category: product.category, _id: { $ne: id }, stock: { $gt: 0 } } }, { $sample: { size: 40 } }]),
   ]);
+  // 4 DIFFERENT models (many sellers can list the same model)
+  const seen = new Set([product.images && product.images[0]]);
+  const related = [];
+  for (const r of relatedPool) {
+    const key = r.images && r.images[0];
+    if (seen.has(key)) continue;
+    seen.add(key);
+    related.push(r);
+    if (related.length === 4) break;
+  }
   const [detail] = await withRatings([product]);
   res.json({
     product: {
       ...detail,
       sellerName: seller ? (seller.store && seller.store.name) || seller.name : "ELVORA Seller",
+      seller: seller
+        ? { id: seller._id, city: seller.address && seller.address.city, since: seller.createdAt, ...(await sellerStats(seller._id)) }
+        : null,
     },
     related: await withRatings(related),
   });
+});
+
+// ---------- Questions & answers ----------
+const askLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 10, message: "You have asked several questions. Please wait a while." });
+
+// GET /api/products/:id/questions
+router.get("/:id/questions", async (req, res) => {
+  const id = toObjectId(req.params.id, "product id");
+  const rows = await ProductQuestion.find({ productId: id }).sort({ createdAt: -1 }).limit(30).populate("userId", "name").lean();
+  res.json({
+    items: rows.map((q) => ({
+      id: q._id,
+      question: q.question,
+      answer: q.answer || null,
+      answeredAt: q.answeredAt || null,
+      createdAt: q.createdAt,
+      userName: q.userId ? q.userId.name.split(" ")[0] : "Customer",
+    })),
+  });
+});
+
+// POST /api/products/:id/questions  { question }  (any logged-in user)
+router.post("/:id/questions", requireAuth, askLimit, async (req, res) => {
+  const id = toObjectId(req.params.id, "product id");
+  const question = String(req.body.question || "").trim();
+  if (question.length < 5) throw new BusinessError("Please write your question (at least 5 characters)");
+  if (question.length > 300) throw new BusinessError("Questions can be at most 300 characters");
+  if (!(await Product.exists({ _id: id }))) throw new BusinessError("Product not found", 404);
+  const q = await ProductQuestion.create({ productId: id, userId: req.user.id, question });
+  res.status(201).json({ id: q._id });
+});
+
+// PUT /api/products/questions/:qid/answer  { answer }  (the product's seller or an admin)
+router.put("/questions/:qid/answer", requireAuth, requireRole("seller", "admin"), async (req, res) => {
+  const qid = toObjectId(req.params.qid, "question id");
+  const answer = String(req.body.answer || "").trim();
+  if (answer.length < 2) throw new BusinessError("Please write an answer");
+  if (answer.length > 500) throw new BusinessError("Answers can be at most 500 characters");
+  const q = await ProductQuestion.findById(qid);
+  if (!q) throw new BusinessError("Question not found", 404);
+  if (req.user.role === "seller") {
+    const own = await Product.exists({ _id: q.productId, sellerId: req.user.id });
+    if (!own) throw new BusinessError("You can only answer questions about your own products", 403);
+  }
+  q.answer = answer;
+  q.answeredAt = new Date();
+  await q.save();
+  res.json({ ok: true });
 });
 
 // GET /api/products/:id/reviews

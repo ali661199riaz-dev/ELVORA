@@ -10,6 +10,7 @@ require("./models");
 const { startTriggers } = require("./triggers");
 const { securityHeaders } = require("./middleware/security");
 const { ensureDefaultCoupons } = require("./functions/defaultCoupons");
+const { ensureOrderValidator } = require("./functions/orderValidator");
 
 // Stop early with a clear message if the settings are missing
 for (const name of ["MONGO_URI", "JWT_SECRET"]) {
@@ -91,6 +92,7 @@ mongoose
     console.log("MongoDB connected");
     await startTriggers();
     await ensureDefaultCoupons();
+    await ensureOrderValidator();
     app.listen(PORT, () => console.log("Server running on http://localhost:" + PORT));
   })
   .catch((err) => {

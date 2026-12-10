@@ -7,7 +7,7 @@
 //   ROLLBACK -> any error thrown inside the callback undoes EVERYTHING
 // ---------------------------------------------------------------
 const mongoose = require("mongoose");
-const { Cart, Product, Order, InventoryLog, Coupon, CouponUsage } = require("../models");
+const { Cart, Product, Order, InventoryLog, Coupon, CouponUsage, PAYMENT_METHODS } = require("../models");
 const { finalPrice, orderTotal } = require("../functions/pricing");
 const { couponDiscount, checkCoupon } = require("../functions/coupons");
 const { BusinessError } = require("../utils/errors");
@@ -17,7 +17,7 @@ async function checkout(userId, { shippingAddress, paymentMethod, couponCode } =
   if (!a.street || !a.city || !a.country) {
     throw new BusinessError("Please enter the full shipping address", 400);
   }
-  if (!["cod", "simulated"].includes(paymentMethod)) {
+  if (!PAYMENT_METHODS.includes(paymentMethod)) {
     throw new BusinessError("Please choose a payment method", 400);
   }
 
@@ -42,7 +42,9 @@ async function checkout(userId, { shippingAddress, paymentMethod, couponCode } =
           const name = current ? current.title : "a product in your cart";
           throw new BusinessError("Not enough stock for " + name, 409);
         }
-        items.push({ productId: p._id, title: p.title, qty: ci.qty, price: finalPrice(p.price, p.discount) });
+        const line = { productId: p._id, title: p.title, qty: ci.qty, price: finalPrice(p.price, p.discount) };
+        if (ci.options && (ci.options.size || ci.options.color)) line.options = { size: ci.options.size, color: ci.options.color };
+        items.push(line);
         await InventoryLog.create(
           [{ productId: p._id, sellerId: p.sellerId, change: -ci.qty, reason: "sale" }],
           { session }

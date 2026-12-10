@@ -106,3 +106,25 @@ node demo-programs.js
 - Website shows a network error: backend is not running on port 5000.
 - Seed or checkout says `Document failed validation`: send the full error screenshot (usually a validator on `inventory_log` or `alerts`).
 - Port busy: close the old terminal running node, or change `PORT` in `.env`.
+
+## Marketplace features (catalogue upgrade)
+
+- **9 categories**: Electronics, Clothing, Home, Books, Beauty, Accessories, Sports, Groceries, Furniture.
+- **Real brands and models** (Apple, Samsung, Nike, Gul Ahmed, Dior, Rolex, Dawlance, Interwood...) with prices in PKR.
+  The catalogue lives in `backend/catalog.js`; every model has its own clean photos in `frontend/public/images/products/`
+  (product photos from DummyJSON; category videos from Mixkit, free licence).
+- **Product page**: size and colour choice for clothing and shoes, delivery date estimate, 7-day returns and warranty box,
+  seller scorecard (rating, positive reviews, number of products), and **questions & answers** (customers ask, the seller answers;
+  sellers can see their questions at `GET /api/seller/questions`). New collection: `product_questions`.
+- **Payments**: cash on delivery, card, JazzCash and Easypaisa. All online payments are demo payments: no real money is charged.
+  The server updates the `orders` collection's `$jsonSchema` validator at startup so it accepts the new payment methods.
+
+### Upgrading an existing database (keeps users and orders)
+
+```
+cd backend
+node upgrade-catalog.js
+```
+
+This renames and re-photographs the products, adds the 4 new sellers (`seller11` to `seller14@elvora.test`, password `Password123`)
+and some demo questions. Users, orders, reviews, carts and stock are kept. A fresh `node seed.js` already creates the new catalogue.

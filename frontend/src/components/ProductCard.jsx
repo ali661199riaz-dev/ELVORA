@@ -6,7 +6,7 @@ import ProductImage from "./ProductImage";
 import Stars from "./Stars";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
-import { money, productPhotos } from "../utils";
+import { money, needsSize, productPhotos } from "../utils";
 
 export default function ProductCard({ product, index = 0 }) {
   const { user } = useAuth();
@@ -19,6 +19,8 @@ export default function ProductCard({ product, index = 0 }) {
   const onAdd = (e) => {
     e.preventDefault();
     if (!user) return navigate("/login", { state: { from: "/product/" + product._id } });
+    // clothing and shoes need a size first, so open the product page
+    if (needsSize(product)) return navigate("/product/" + product._id);
     add(product._id, 1);
   };
 

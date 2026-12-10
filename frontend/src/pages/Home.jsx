@@ -16,6 +16,10 @@ const CATEGORY_VIDEO = {
   Home: "/videos/home.mp4",
   Books: "/videos/books.mp4",
   Beauty: "/videos/beauty-products.mp4",
+  Accessories: "/videos/accessories.mp4",
+  Sports: "/videos/sports.mp4",
+  Groceries: "/videos/groceries.mp4",
+  Furniture: "/videos/furniture.mp4",
 };
 
 function Section({ title, subtitle, to, children }) {
@@ -283,6 +287,41 @@ function Newsletter() {
   );
 }
 
+// Well-known brands on the store (click to see that brand's products)
+const BRANDS = ["Apple", "Samsung", "Dell", "Nike", "Puma", "Gul Ahmed", "Khaadi", "Dior", "Rolex", "Ray-Ban", "Dawlance", "Interwood", "Nestle", "Wilson"];
+
+function TopBrands() {
+  return (
+    <Section title="Top brands" subtitle="Original products from brands you trust">
+      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        {BRANDS.map((b) => (
+          <Link
+            key={b}
+            to={"/products?brand=" + encodeURIComponent(b)}
+            className="lift flex h-16 items-center justify-center rounded-xl border border-slate-200 bg-white px-2 text-center font-display text-lg text-slate-700 shadow-sm hover:border-accent-300 hover:text-brand-700"
+          >
+            {b}
+          </Link>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+// One row of 4 products from a category (busier, marketplace-style home page)
+function CategoryRow({ category, title, subtitle }) {
+  const [items, setItems] = useState(null);
+  useEffect(() => {
+    api.get("/products?category=" + encodeURIComponent(category) + "&inStock=true&sort=discount&limit=4").then((d) => setItems(d.items)).catch(() => setItems([]));
+  }, [category]);
+  if (items && items.length === 0) return null;
+  return (
+    <Section title={title} subtitle={subtitle} to={"/products?category=" + encodeURIComponent(category)}>
+      <ProductGrid items={items || []} loading={!items} count={4} />
+    </Section>
+  );
+}
+
 export default function Home() {
   const [deals, setDeals] = useState(null);
   const [topRated, setTopRated] = useState(null);
@@ -300,6 +339,7 @@ export default function Home() {
   }, []);
 
   const categories = meta ? meta.categories : Object.keys(CATEGORY_THEME).map((name) => ({ name }));
+  const totalProducts = meta ? Math.floor(meta.categories.reduce((n, c) => n + c.count, 0) / 100) * 100 : 2000;
 
   return (
     <div>
@@ -324,7 +364,7 @@ export default function Home() {
               <span className="word-in text-shine" style={{ animationDelay: "810ms" }}>door.</span>
             </h1>
             <p className="anim-slide-up mt-5 max-w-md text-lg text-brand-100" style={{ animationDelay: "900ms" }}>
-              Thousands of products across electronics, fashion, home, books and beauty, with fair prices and fast checkout.
+              Thousands of products across electronics, fashion, groceries, sports, furniture and more, with fair prices and fast checkout.
             </p>
             <div className="anim-slide-up mt-8 flex flex-wrap gap-3" style={{ animationDelay: "1000ms" }}>
               <Link to="/products" className="btn-gold px-6 py-3">
@@ -335,7 +375,7 @@ export default function Home() {
               </Link>
             </div>
             <div className="anim-slide-up mt-10 flex gap-8 text-white" style={{ animationDelay: "1100ms" }}>
-              {[["10000", "+", "Products"], ["500", "+", "Happy customers"], ["4.5", "/5", "Average rating"]].map(([v, suffix, l]) => (
+              {[[String(totalProducts), "+", "Products"], [String(Math.max(categories.length, 9)), "", "Categories"], ["500", "+", "Happy customers"]].map(([v, suffix, l]) => (
                 <div key={l}>
                   <div className="font-display text-3xl text-accent-300"><CountUp value={v} />{suffix}</div>
                   <div className="text-xs uppercase tracking-wider text-brand-200">{l}</div>
@@ -347,9 +387,9 @@ export default function Home() {
           {/* Floating real product photos */}
           <div className="relative hidden h-[500px] md:block">
             {[
-              ["/images/products/smart-watch.jpg", "Smart watches", "left-6 top-0 w-56 -rotate-6", 0],
-              ["/images/products/running-shoes.jpg", "Running shoes", "right-0 top-10 w-60 rotate-3", 500],
-              ["/images/products/perfume.jpg", "Perfumes", "bottom-0 left-28 w-48 rotate-2", 1000],
+              ["/images/products/iphone-13-pro.jpg", "Smartphones", "left-6 top-0 w-56 -rotate-6", 0],
+              ["/images/products/nike-air-jordan-1.jpg", "Sneakers", "right-0 top-10 w-60 rotate-3", 500],
+              ["/images/products/dior-jadore.jpg", "Fragrances", "bottom-0 left-28 w-48 rotate-2", 1000],
             ].map(([src, label, pos, delay]) => (
               <div key={src} className={"absolute " + pos}>
                 <div className="float-slow anim-slide-up overflow-hidden rounded-3xl border border-white/20 bg-white/10 p-2 shadow-2xl backdrop-blur" style={{ animationDelay: delay + "ms" }}>
@@ -394,14 +434,14 @@ export default function Home() {
 
       {/* Categories */}
       <Section title="Shop by category" subtitle="Hover a category to see it come alive">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {categories.map((c) => {
             const theme = CATEGORY_THEME[c.name] || { from: "#64748b", to: "#cbd5e1", emoji: "🛍️" };
             return (
               <Link
                 key={c.name}
                 to={"/products?category=" + encodeURIComponent(c.name)}
-                className="lift group relative h-52 overflow-hidden rounded-2xl p-5 text-white shadow-sm"
+                className="lift group relative h-40 overflow-hidden rounded-2xl p-5 text-white shadow-sm md:h-48"
                 style={{ background: "linear-gradient(135deg, " + theme.from + ", " + theme.to + ")" }}
               >
                 <CategoryMedia name={c.name} />
@@ -418,7 +458,12 @@ export default function Home() {
         </div>
       </Section>
 
+      <TopBrands />
+
       <FlashSale items={(deals || []).slice(0, 4)} loading={!deals && !error} />
+
+      <CategoryRow category="Electronics" title="Phones, laptops & gadgets" subtitle="Apple, Samsung, Dell and more" />
+      <CategoryRow category="Groceries" title="Daily groceries" subtitle="Fresh fruit, vegetables and pantry staples" />
 
       <Section title="Top rated" subtitle="Loved by our customers" to="/products">
         <ProductGrid items={topRated || []} loading={!topRated && !error} count={4} />
@@ -431,6 +476,9 @@ export default function Home() {
       <Section title="New arrivals" subtitle="Just added to the store" to="/products?sort=newest">
         <ProductGrid items={latest || []} loading={!latest && !error} count={8} />
       </Section>
+
+      <CategoryRow category="Clothing" title="Fashion picks" subtitle="Shirts, sneakers and lawn from top brands" />
+      <CategoryRow category="Sports" title="Sports zone" subtitle="Cricket, football, tennis and more" />
 
       <SellWithUs />
 
