@@ -200,7 +200,7 @@ function SellWithUs() {
   return (
     <Reveal variant="zoom" className="mx-auto max-w-7xl px-4 pt-16">
       <div className="relative overflow-hidden rounded-3xl bg-brand-800 text-white shadow-xl">
-        <AutoVideo src="/videos/seller.mp4" poster="/images/categories/Clothing.jpg" className="absolute inset-0 h-full w-full object-cover" />
+        <AutoVideo src="/videos/hero-courier.mp4" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-r from-brand-950/95 via-brand-900/85 to-brand-800/30" />
         <div className="blob-drift absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent-400/20 blur-3xl" />
         <div className="relative grid gap-8 p-8 md:grid-cols-[1.3fr_1fr] md:p-14">

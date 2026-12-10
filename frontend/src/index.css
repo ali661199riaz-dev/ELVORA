@@ -166,12 +166,9 @@
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* ---------- Hero story (crossfading real clips) ---------- */
+/* ---------- Hero background clips (crossfade) ---------- */
 .story-clip { opacity: 0; transform: scale(1.08); transition: opacity 1.2s ease, transform 7s ease-out; }
 .story-clip.is-active { opacity: 1; transform: scale(1); }
-.story-progress { width: 0; animation-name: story-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
-@keyframes story-fill { to { width: 100%; } }
-.story-caption { animation: fade-up 0.6s ease-out both; }
 
 /* Soft film grain over the hero video so it feels less "stock" */
 .grain {
@@ -209,8 +206,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .story-clip, .story-clip.is-active { transition: none; transform: none; }
-  .story-progress, .story-caption, .marquee, .sheen::before { animation: none; }
-  .story-progress { width: 100%; }
+  .marquee, .sheen::before { animation: none; }
   .title-line { transform: none; }
   .reveal.is-visible .title-line { animation: none; }
   .group:hover .card-shine::after { transition: none; transform: translateX(-120%); }
