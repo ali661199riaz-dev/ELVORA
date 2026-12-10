@@ -11,7 +11,7 @@ const { User, Product, Cart, Order, Review, InventoryLog, Alert, StockAudit, Cou
 const { defaultCoupons } = require("./functions/defaultCoupons");
 const { finalPrice, orderTotal } = require("./functions/pricing");
 
-const PRODUCT_COUNT = parseInt(process.argv[2], 10) || 2000;
+const PRODUCT_COUNT = parseInt(process.argv[2], 10) || 2700;
 const ORDER_COUNT = parseInt(process.argv[3], 10) || 8000;
 const REVIEW_COUNT = Math.round(PRODUCT_COUNT * 2);
 const CUSTOMER_COUNT = 500;
@@ -21,7 +21,7 @@ const int = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 const daysAgo = (d, extraSeconds = 0) => new Date(Date.now() - d * 86400000 - extraSeconds * 1000);
 
 // Categories, brands, real models and their photos live in catalog.js
-const { CATALOG, makeProductFields, NEW_SELLERS, demoQuestions } = require("./catalog");
+const { CATALOG, listing, NEW_SELLERS, demoQuestions } = require("./catalog");
 
 const SELLER_SHOPS = [
   "Gadget Galaxy", "Urban Wear", "Home & Living Store", "Book Nest", "Glow Beauty Shop",
@@ -106,15 +106,19 @@ async function insertInChunks(Model, docs, size = 2000) {
 
   // ---------- Products ----------
   const products = [];
+  const perCategory = new Map();
   for (let i = 0; i < PRODUCT_COUNT; i++) {
     const cat = CATALOG[i % CATALOG.length];
-    const t = pick(cat.types);
+    const n = perCategory.get(cat) || 0;
+    perCategory.set(cat, n + 1);
+    // the n-th product of each category is the n-th model, so every model is listed
+    const { fields, sellerNumber } = listing(cat, n);
     products.push({
-      ...makeProductFields(cat, t),
+      ...fields,
       category: cat.category,
       discount: pick([0, 0, 0, 5, 10, 15, 20, 30]),
       stock: Math.random() < 0.05 ? int(0, 5) : int(10, 200),
-      sellerId: sellerByNumber(pick(cat.sellers))._id,
+      sellerId: sellerByNumber(sellerNumber)._id,
       createdAt: daysAgo(int(0, 300), int(0, 86399)),
     });
   }

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, ShoppingCart } from "lucide-react";
+import { Eye, ShoppingCart, Store } from "lucide-react";
 import WishlistButton from "./WishlistButton";
 import { useUi } from "../context/UiContext";
 import ProductImage from "./ProductImage";
@@ -66,6 +66,29 @@ export default function ProductCard({ product, index = 0 }) {
         <span className="text-xs font-medium uppercase tracking-wide text-slate-400">{product.brand || product.category}</span>
         <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-slate-900">{product.title}</h3>
         <Stars rating={product.rating} count={product.reviewCount} />
+        {product.sellerName && (
+          <span
+            role="link"
+            tabIndex={0}
+            title={"Visit " + product.sellerName}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              navigate("/products?seller=" + product.sellerId);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                e.stopPropagation();
+                navigate("/products?seller=" + product.sellerId);
+              }
+            }}
+            className="flex w-fit max-w-full items-center gap-1 truncate rounded-md text-xs text-slate-500 transition hover:text-brand-700 hover:underline"
+          >
+            <Store className="h-3.5 w-3.5 shrink-0 text-brand-600" />
+            <span className="truncate">{product.sellerName}</span>
+          </span>
+        )}
 
         <div className="mt-auto flex items-end justify-between pt-2">
           <div>

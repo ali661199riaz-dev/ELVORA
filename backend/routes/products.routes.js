@@ -16,18 +16,30 @@ const SORTS = {
   stock_low: { stock: 1, _id: 1 },
 };
 
-// Adds average rating + number of reviews to a list of products (one query)
+// Store names of all sellers (id -> name), cached for a minute
+function storeNames() {
+  return cached("store-names", 60_000, async () => {
+    const sellers = await User.find({ role: "seller" }, { name: 1, "store.name": 1 }).lean();
+    return new Map(sellers.map((u) => [String(u._id), (u.store && u.store.name) || u.name]));
+  });
+}
+
+// Adds average rating, number of reviews and the store name to a list of products
 async function withRatings(products) {
   const ids = products.map((p) => p._id);
-  const stats = await Review.aggregate([
-    { $match: { productId: { $in: ids } } },
-    { $group: { _id: "$productId", avg: { $avg: "$rating" }, count: { $sum: 1 } } },
+  const [stats, stores] = await Promise.all([
+    Review.aggregate([
+      { $match: { productId: { $in: ids } } },
+      { $group: { _id: "$productId", avg: { $avg: "$rating" }, count: { $sum: 1 } } },
+    ]),
+    storeNames(),
   ]);
   const byId = new Map(stats.map((s) => [String(s._id), s]));
   return products.map((p) => {
     const s = byId.get(String(p._id));
     return {
       ...p,
+      sellerName: stores.get(String(p.sellerId)) || "ELVORA Seller",
       finalPrice: finalPrice(p.price, p.discount),
       rating: s ? Math.round(s.avg * 10) / 10 : 0,
       reviewCount: s ? s.count : 0,
@@ -52,16 +64,20 @@ function sellerStats(sellerId) {
   });
 }
 
-// GET /api/products?search=&category=&brand=&minPrice=&maxPrice=&inStock=true&sort=&page=&limit=
+// GET /api/products?search=&category=&brand=&seller=&minPrice=&maxPrice=&inStock=true&sort=&page=&limit=
 router.get("/", async (req, res) => {
-  const { search, category, brand, minPrice, maxPrice, inStock, sort = "newest" } = req.query;
+  const { search, category, brand, seller, minPrice, maxPrice, inStock, sort = "newest" } = req.query;
   const { page, limit, skip } = pageParams(req.query, 12, 48);
 
   const filter = {};
   if (search && String(search).trim()) {
     const rx = new RegExp(escapeRegex(String(search).trim()), "i");
     filter.$or = [{ title: rx }, { brand: rx }, { category: rx }];
+    // searching a store's name finds that store's products too
+    const stores = [...(await storeNames())].filter(([, name]) => rx.test(name)).map(([id]) => toObjectId(id));
+    if (stores.length) filter.$or.push({ sellerId: { $in: stores } });
   }
+  if (seller) filter.sellerId = toObjectId(seller, "store");
   if (category) filter.category = category;
   if (brand) filter.brand = brand;
   if (minPrice || maxPrice) {
@@ -79,12 +95,13 @@ router.get("/", async (req, res) => {
   res.json({ items: await withRatings(items), total, page, pages: Math.ceil(total / limit) });
 });
 
-// GET /api/products/meta : categories (with counts), brands, price range for the filters
+// GET /api/products/meta?category= : categories (with counts), brands (of that category), price range
 router.get("/meta", async (req, res) => {
-  const meta = await cached("products-meta", 60_000, async () => {
+  const category = typeof req.query.category === "string" ? req.query.category : "";
+  const meta = await cached("products-meta:" + category, 60_000, async () => {
     const [categories, brands, range] = await Promise.all([
       Product.aggregate([{ $group: { _id: "$category", count: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
-      Product.distinct("brand"),
+      Product.distinct("brand", category ? { category } : {}),
       Product.aggregate([{ $group: { _id: null, min: { $min: "$price" }, max: { $max: "$price" } } }]),
     ]);
     return {
@@ -144,6 +161,35 @@ router.get("/top-rated", async (req, res) => {
 });
 
 // GET /api/products/:id
+// GET /api/products/store/:sellerId : a store's public profile (name, city, rating, product count)
+router.get("/store/:sellerId", async (req, res) => {
+  const u = await User.findOne({ _id: toObjectId(req.params.sellerId, "store"), role: "seller" }).select("name store address createdAt").lean();
+  if (!u) throw new BusinessError("Store not found", 404);
+  const [stats, categories] = await Promise.all([
+    sellerStats(u._id),
+    Product.aggregate([{ $match: { sellerId: u._id } }, { $group: { _id: "$category", n: { $sum: 1 } } }, { $sort: { n: -1 } }]),
+  ]);
+  res.json({
+    id: u._id,
+    name: (u.store && u.store.name) || u.name,
+    description: u.store && u.store.description,
+    city: u.address && u.address.city,
+    since: u.createdAt,
+    categories: categories.map((c) => c._id),
+    ...stats,
+  });
+});
+
+// GET /api/products/stores : every store with its product count (for the shop filters)
+router.get("/stores", async (req, res) => {
+  const rows = await cached("stores-list", 60_000, async () => {
+    const counts = await Product.aggregate([{ $group: { _id: "$sellerId", n: { $sum: 1 } } }]);
+    const names = await storeNames();
+    return counts.filter((c) => names.has(String(c._id))).map((c) => ({ id: c._id, name: names.get(String(c._id)), products: c.n })).sort((a, b) => a.name.localeCompare(b.name));
+  });
+  res.json({ items: rows });
+});
+
 router.get("/:id", async (req, res) => {
   const id = toObjectId(req.params.id, "product id");
   const product = await Product.findById(id).lean();

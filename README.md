@@ -33,7 +33,7 @@ npm install
 node seed.js 10000 50000      # fills realistic data (10,000 products, 50,000 orders). Takes a few minutes.
 npm run dev                   # API on http://localhost:5000
 ```
-Quick data (about 1 minute): `node seed.js` (2,000 products, 8,000 orders).
+Quick data (about 1 minute): `node seed.js` (2,700 products, 8,000 orders).
 Seeding only empties users, products, orders, reviews, carts and logs. Indexes and validators stay.
 
 ## 3. Run the website

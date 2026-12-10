@@ -1,10 +1,11 @@
 // ---------------------------------------------------------------
-// Upgrades an EXISTING database to the new catalogue WITHOUT deleting anything:
+// Upgrades an EXISTING database to the full catalogue WITHOUT deleting anything:
 //   * users, orders, reviews, carts, wishlists and stock levels are kept
-//   * every product gets a real brand + model name, its own photos, and one of
-//     the 9 categories (4 new ones: Accessories, Sports, Groceries, Furniture)
+//   * every product gets a real brand + model, and EVERY model in catalog.js
+//     appears in the shop (all iPhones, all MacBooks, ...); new products are
+//     added where a category needs more room
+//   * each product is sold by a specialist store (16 new seller accounts)
 //   * order lines are renamed to match their product
-//   * 4 new demo sellers and some demo product questions are added
 // Products that have photos uploaded by a seller are left exactly as they are.
 //   node upgrade-catalog.js
 // ---------------------------------------------------------------
@@ -12,14 +13,17 @@ require("dotenv").config({ path: require("path").join(__dirname, ".env"), quiet:
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const { User, Product, Order, ProductQuestion } = require("./models");
-const { CATALOG, makeProductFields, NEW_SELLERS, demoQuestions, pick } = require("./catalog");
+const { CATALOG, listing, listingsOf, NEW_SELLERS, demoQuestions, pick, int } = require("./catalog");
 
 const daysAgo = (d) => new Date(Date.now() - d * 86400000);
+
+// How many products each category should have (at least one of every model)
+const TARGET = { Electronics: 600, Clothing: 360, Home: 240, Books: 220, Beauty: 260, Accessories: 220, Sports: 200, Groceries: 200, Furniture: 120 };
 
 (async () => {
   await mongoose.connect(process.env.MONGO_URI);
 
-  // 1. New sellers for the new categories
+  // 1. Seller stores
   const passwordHash = await bcrypt.hash("Password123", 10);
   for (const s of NEW_SELLERS) {
     const email = "seller" + s.n + "@elvora.test";
@@ -33,24 +37,46 @@ const daysAgo = (d) => new Date(Date.now() - d * 86400000);
   const seller = new Map();
   for (const u of await User.find({ email: /^seller\d+@elvora\.test$/ }).lean()) seller.set(Number(u.email.match(/\d+/)[0]), u._id);
 
-  // 2. Products
+  // 2. Re-use existing products, category by category
   const products = await Product.find({}, { _id: 1, images: 1 }).sort({ _id: 1 }).lean();
+  const free = products.filter((p) => !(p.images || []).some((src) => String(src).startsWith("/uploads/")));
+  const kept = products.length - free.length;
   const productOps = [];
   const orderOps = [];
-  let kept = 0;
-  products.forEach((p, i) => {
-    if ((p.images || []).some((src) => String(src).startsWith("/uploads/"))) { kept++; return; }
-    const cat = CATALOG[i % CATALOG.length];
-    const fields = makeProductFields(cat, pick(cat.types));
-    productOps.push({
-      updateOne: { filter: { _id: p._id }, update: { $set: { ...fields, category: cat.category, sellerId: seller.get(pick(cat.sellers)) } } },
-    });
-    orderOps.push({
-      updateMany: { filter: { "items.productId": p._id }, update: { $set: { "items.$[e].title": fields.title } }, arrayFilters: [{ "e.productId": p._id }] },
-    });
-  });
+  const inserts = [];
+  let next = 0;
+  for (const cat of CATALOG) {
+    const target = Math.max(TARGET[cat.category] || 200, listingsOf(cat).length);
+    for (let n = 0; n < target; n++) {
+      const { fields, sellerNumber } = listing(cat, n);
+      const doc = { ...fields, category: cat.category, sellerId: seller.get(sellerNumber) };
+      const p = free[next++];
+      if (p) {
+        productOps.push({ updateOne: { filter: { _id: p._id }, update: { $set: doc } } });
+        orderOps.push({
+          updateMany: { filter: { "items.productId": p._id }, update: { $set: { "items.$[e].title": fields.title } }, arrayFilters: [{ "e.productId": p._id }] },
+        });
+      } else {
+        inserts.push({
+          ...doc,
+          discount: pick([0, 0, 0, 5, 10, 15, 20, 30]),
+          stock: Math.random() < 0.05 ? int(0, 5) : int(10, 200),
+          createdAt: daysAgo(int(0, 300)),
+        });
+      }
+    }
+  }
+  // Products left over (if the database had more than all the targets) keep a fair share too
+  while (next < free.length) {
+    const cat = CATALOG[next % CATALOG.length];
+    const { fields, sellerNumber } = listing(cat, int(0, 10000));
+    productOps.push({ updateOne: { filter: { _id: free[next]._id }, update: { $set: { ...fields, category: cat.category, sellerId: seller.get(sellerNumber) } } } });
+    next++;
+  }
+
   for (let i = 0; i < productOps.length; i += 500) await Product.bulkWrite(productOps.slice(i, i + 500), { ordered: false });
-  console.log("Products upgraded:", productOps.length, "(kept with uploaded photos:", kept + ")");
+  for (let i = 0; i < inserts.length; i += 500) await Product.insertMany(inserts.slice(i, i + 500), { ordered: false });
+  console.log("Products upgraded:", productOps.length, "| new:", inserts.length, "| kept with uploaded photos:", kept);
   for (let i = 0; i < orderOps.length; i += 500) await Order.bulkWrite(orderOps.slice(i, i + 500), { ordered: false });
   console.log("Order lines renamed to match.");
 
@@ -62,6 +88,7 @@ const daysAgo = (d) => new Date(Date.now() - d * 86400000);
   }
   console.log("Questions:", await ProductQuestion.countDocuments());
   console.log("By category:", (await Product.aggregate([{ $group: { _id: "$category", n: { $sum: 1 } } }, { $sort: { _id: 1 } }])).map((c) => c._id + " " + c.n).join(", "));
+  console.log("Stores:", seller.size);
   await mongoose.disconnect();
 })().catch((e) => {
   console.error("Upgrade failed:", e.message);

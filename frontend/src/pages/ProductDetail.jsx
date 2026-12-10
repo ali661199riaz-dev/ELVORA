@@ -153,6 +153,9 @@ function SellerCard({ product }) {
       <p className="mt-2 text-xs text-slate-500">
         {s.reviews.toLocaleString()} reviews · Selling on ELVORA for {years} {years === 1 ? "year" : "years"}{s.city ? " · Ships from " + s.city : ""}
       </p>
+      <Link to={"/products?seller=" + s.id} className="btn-outline btn-sm mt-3 w-full">
+        <Store className="h-4 w-4" /> Visit {product.sellerName}
+      </Link>
     </div>
   );
 }

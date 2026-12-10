@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Minus, Plus, ShoppingCart, X } from "lucide-react";
+import { Minus, Plus, ShoppingCart, Store, X } from "lucide-react";
 import ProductImage from "./ProductImage";
 import Stars from "./Stars";
 import WishlistButton from "./WishlistButton";
@@ -48,6 +48,11 @@ export default function QuickView() {
           <span className="text-xs font-semibold uppercase tracking-wide text-brand-600">{p.brand || p.category}</span>
           <h3 className="mt-1 text-xl leading-snug">{p.title}</h3>
           <div className="mt-2"><Stars rating={p.rating} count={p.reviewCount} /></div>
+          {p.sellerName && (
+            <Link to={"/products?seller=" + p.sellerId} onClick={close} className="mt-2 flex w-fit items-center gap-1.5 text-sm text-slate-500 hover:text-brand-700 hover:underline">
+              <Store className="h-4 w-4 text-brand-600" /> Sold by <span className="font-semibold text-slate-700">{p.sellerName}</span>
+            </Link>
+          )}
           <div className="mt-4 flex items-end gap-3">
             <span className="text-3xl font-extrabold">{money(p.finalPrice)}</span>
             {p.discount > 0 && <span className="pb-1 text-slate-400 line-through">{money(p.price)}</span>}
