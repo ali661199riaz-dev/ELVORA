@@ -69,7 +69,7 @@ function Frame({ src, label, delay, big }) {
 function Photos({ photos }) {
   const [main, ...rest] = photos;
   return (
-    <div className="absolute inset-y-0 right-0 hidden w-[52%] items-center py-9 pr-16 sm:flex lg:w-[50%]">
+    <div className="absolute inset-y-0 right-0 hidden w-[52%] items-center py-9 pr-16 md:flex lg:w-[50%]">
       <div className="grid h-full max-h-[290px] w-full grid-cols-[1.25fr_1fr] grid-rows-2 gap-3">
         <div className="row-span-2"><Frame src={main[0]} label={main[1]} delay={150} big /></div>
         {rest.map(([src, label], n) => (
@@ -138,11 +138,11 @@ export default function BannerSlider() {
               <div className="absolute bottom-8 left-1/2 h-24 w-24 rounded-full border border-white/10" />
               {n === i && <Photos photos={s.photos} />}
               {n === i && (
-                <div className="relative flex h-full max-w-md flex-col justify-center p-7 sm:max-w-[48%] sm:p-10">
+                <div className="relative flex h-full max-w-md flex-col justify-center p-7 md:max-w-[48%] sm:p-10">
                   <span className="banner-text badge w-fit border border-white/30 bg-white/10 uppercase tracking-[0.18em] text-white backdrop-blur" style={{ animationDelay: "60ms" }}>
                     {s.tag}
                   </span>
-                  <h2 className="banner-text mt-3 text-3xl leading-tight !text-white sm:text-5xl" style={{ animationDelay: "140ms" }}>
+                  <h2 className="banner-text mt-3 text-3xl leading-tight !text-white sm:text-4xl lg:text-5xl" style={{ animationDelay: "140ms" }}>
                     {s.title}
                     <span className="text-shine block">{s.highlight}</span>
                   </h2>

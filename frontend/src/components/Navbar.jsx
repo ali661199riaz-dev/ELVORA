@@ -40,7 +40,7 @@ export default function Navbar() {
     <header className="print:hidden sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
         <Link to="/" className="flex items-center" aria-label="ELVORA home">
-          <Logo size="md" />
+          <Logo size="md" tagline />
         </Link>
 
         <SearchBox />
