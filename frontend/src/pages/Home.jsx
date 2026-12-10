@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BadgeCheck, ChevronDown, Headphones, PackageCheck, RotateCcw, ShieldCheck, Smartphone, Store, Timer, Truck } from "lucide-react";
+import { ArrowRight, BadgeCheck, Headphones, PackageCheck, RotateCcw, ShieldCheck, Smartphone, Store, Timer, Truck } from "lucide-react";
 import { api } from "../api";
 import { ProductGrid } from "../components/ProductCard";
 import Reveal from "../components/Reveal";
 import AutoVideo from "../components/AutoVideo";
-import HeroStory from "../components/HeroStory";
+import BannerSlider from "../components/BannerSlider";
 import CountUp from "../components/CountUp";
 import { useToast } from "../context/ToastContext";
 import { CATEGORY_THEME } from "../utils";
@@ -43,19 +43,6 @@ function Section({ title, subtitle, to, children }) {
   );
 }
 
-// Hero background: the ELVORA story in real clips (browse, pack, courier, deliver), with a brand-colour overlay
-function HeroMedia() {
-  return (
-    <div className="absolute inset-0">
-      <HeroStory />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-brand-950/95 via-brand-900/70 to-brand-900/20" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-950/70 via-transparent to-transparent" />
-      <div className="grain pointer-events-none absolute inset-0" />
-    </div>
-  );
-}
-
-// Category picture with its video playing on hover
 function CategoryMedia({ name, hover = true }) {
   return (
     <>
@@ -346,58 +333,14 @@ export default function Home() {
   }, []);
 
   const categories = meta ? meta.categories : Object.keys(CATEGORY_THEME).map((name) => ({ name }));
-  const totalProducts = meta ? Math.floor(meta.categories.reduce((n, c) => n + c.count, 0) / 100) * 100 : 2000;
 
   return (
     <div>
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-brand-900 via-brand-700 to-brand-600 text-white">
-        <HeroMedia />
-        <div className="blob-drift absolute -right-24 -top-24 h-96 w-96 rounded-full bg-accent-400/15 blur-3xl" />
-        <div className="blob-drift absolute -bottom-32 left-1/3 h-96 w-96 rounded-full bg-brand-400/20 blur-3xl" style={{ animationDelay: "-6s" }} />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 md:grid-cols-2 md:py-28">
-          <div>
-            <span className="anim-slide-up badge border border-accent-400/40 bg-accent-400/10 uppercase tracking-[0.2em] text-accent-200 backdrop-blur">
-              New season, new deals
-            </span>
-            <h1 className="mt-5 text-4xl leading-[1.1] !text-white md:text-6xl">
-              {["Everything", "you", "love,"].map((w, i) => (
-                <span key={w}><span className="word-in" style={{ animationDelay: 150 + i * 110 + "ms" }}>{w}</span>{" "}</span>
-              ))}
-              <br />
-              {["delivered", "to", "your"].map((w, i) => (
-                <span key={w}><span className="word-in" style={{ animationDelay: 480 + i * 110 + "ms" }}>{w}</span>{" "}</span>
-              ))}
-              <span className="word-in text-shine" style={{ animationDelay: "810ms" }}>door.</span>
-            </h1>
-            <p className="anim-slide-up mt-5 max-w-md text-lg text-brand-100" style={{ animationDelay: "900ms" }}>
-              Thousands of products across electronics, fashion, groceries, sports, furniture and more, with fair prices and fast checkout.
-            </p>
-            <div className="anim-slide-up mt-8 flex flex-wrap gap-3" style={{ animationDelay: "1000ms" }}>
-              <Link to="/products" className="btn-gold px-6 py-3">
-                Shop now <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link to="/products?sort=discount" className="btn border border-white/40 px-6 py-3 text-white backdrop-blur hover:bg-white/10">
-                See discounts
-              </Link>
-            </div>
-            <div className="anim-slide-up mt-10 flex gap-8 text-white" style={{ animationDelay: "1100ms" }}>
-              {[[String(totalProducts), "+", "Products"], [String(Math.max(categories.length, 9)), "", "Categories"], ["500", "+", "Happy customers"]].map(([v, suffix, l]) => (
-                <div key={l}>
-                  <div className="font-display text-3xl text-accent-300"><CountUp value={v} />{suffix}</div>
-                  <div className="text-xs uppercase tracking-wider text-brand-200">{l}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-        </div>
-        <ChevronDown className="scroll-cue absolute bottom-6 left-1/2 hidden h-6 w-6 -translate-x-1/2 text-accent-200 md:block" aria-hidden="true" />
-      </section>
+      <BannerSlider />
 
       {/* Trust strip */}
-      <section className="mx-auto -mt-8 max-w-7xl px-4">
-        <div className="card anim-slide-up relative grid grid-cols-2 gap-4 p-5 shadow-lg lg:grid-cols-4" style={{ animationDelay: "1200ms" }}>
+      <section className="mx-auto mt-5 max-w-7xl px-4">
+        <div className="card anim-slide-up relative grid grid-cols-2 gap-4 p-5 lg:grid-cols-4" style={{ animationDelay: "300ms" }}>
           {[
             [Truck, "Fast delivery", "Cash on delivery available"],
             [ShieldCheck, "Safe checkout", "Every order is protected"],

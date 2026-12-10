@@ -166,16 +166,12 @@
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* ---------- Hero background clips (crossfade) ---------- */
-.story-clip { opacity: 0; transform: scale(1.08); transition: opacity 1.2s ease, transform 7s ease-out; }
-.story-clip.is-active { opacity: 1; transform: scale(1); }
-
-/* Soft film grain over the hero video so it feels less "stock" */
-.grain {
-  opacity: .08;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
-}
+/* ---------- Home offer banners ---------- */
+.banner-slide { opacity: 0; transition: opacity .7s ease; pointer-events: none; }
+.banner-slide.is-active { opacity: 1; pointer-events: auto; }
+.banner-text { animation: fade-up .6s ease-out both; }
+.banner-photo { animation: banner-pop .7s cubic-bezier(.2,.8,.2,1.15) both; }
+@keyframes banner-pop { from { opacity: 0; transform: translateY(24px) scale(.85); } to { opacity: 1; transform: none; } }
 
 /* ---------- Brand ticker ---------- */
 .marquee { animation: marquee 38s linear infinite; }
@@ -205,7 +201,8 @@
 @keyframes sheen { 0%, 60% { left: -40%; } 100% { left: 130%; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .story-clip, .story-clip.is-active { transition: none; transform: none; }
+  .banner-slide { transition: none; }
+  .banner-text, .banner-photo { animation: none; }
   .marquee, .sheen::before { animation: none; }
   .title-line { transform: none; }
   .reveal.is-visible .title-line { animation: none; }
