@@ -84,8 +84,8 @@ npm run dev                   # open http://localhost:5173
 - **Product photos:** `frontend/public/images/products/`, 1-3 real photos per product type (`laptop.jpg`, `laptop-2.jpg`,
   `laptop-3.jpg`). Different products of the same type start with a different photo, and the second photo appears
   when you hover a product card. Photos uploaded by sellers are always shown first.
-- **Category and hero photos:** `frontend/public/images/categories/` and `frontend/public/images/hero.jpg`.
-- **Videos** (`frontend/public/videos/`): hero background, one per category (they play when you hover a category),
+- **Category and hero photos:** `frontend/public/images/categories/` and `frontend/public/images/hero-store.jpg`.
+- **Videos** (`frontend/public/videos/`): hero background (a clothing store, no people), one per category (they play when you hover a category),
   "How it works" steps, promo banners, the seller section and the login / sign-up panels. Videos only load and play
   while they are on screen; visitors who turn off animations in their system settings see a still photo instead.
 - **Credits:** photos are Creative Commons images found through Openverse (creator and licence of every photo are in

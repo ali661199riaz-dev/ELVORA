@@ -13,7 +13,7 @@ export default function About() {
   return (
     <div>
       <section className="relative overflow-hidden bg-brand-800 py-24 text-center text-white">
-        <AutoVideo src="/videos/hero.mp4" poster="/images/hero.jpg" className="absolute inset-0 h-full w-full object-cover" />
+        <AutoVideo src="/videos/hero-store.mp4" poster="/images/hero-store.jpg" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-br from-brand-950/90 via-brand-800/80 to-brand-600/70" />
         <div className="relative anim-slide-up">
         <h1 className="text-4xl !text-white md:text-5xl">About <span className="text-shine">ELVORA</span></h1>

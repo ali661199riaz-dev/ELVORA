@@ -17,7 +17,7 @@ export const ACCOUNT_TYPES = {
     short: "I want to sell",
     icon: Store,
     video: "/videos/step-pack.mp4",
-    poster: "/images/hero.jpg",
+    poster: "/images/hero-store.jpg",
     title: "Grow your business with ELVORA",
     text: "Open your store, list products with photos and reach customers all over Pakistan.",
     points: ["Free to open a store", "Your own seller dashboard", "Orders and stock in one place"],

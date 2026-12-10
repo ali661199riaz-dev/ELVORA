@@ -12,7 +12,7 @@ const CATEGORY_BANNER = {
   Clothing: { video: "/videos/clothing.mp4", text: "Everyday style for men, women and the whole family." },
   Home: { video: "/videos/home.mp4", text: "Kitchen helpers, bedding and lighting for a cosy home." },
   Books: { video: "/videos/books.mp4", text: "Novels, programming, self-help, kids' stories and more." },
-  Beauty: { video: "/videos/beauty.mp4", text: "Skin care, fragrances and make-up from trusted brands." },
+  Beauty: { video: "/videos/beauty-products.mp4", text: "Skin care, fragrances and make-up from trusted brands." },
 };
 
 const SORT_OPTIONS = [

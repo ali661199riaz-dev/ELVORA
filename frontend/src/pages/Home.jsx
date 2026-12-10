@@ -15,7 +15,7 @@ const CATEGORY_VIDEO = {
   Clothing: "/videos/clothing.mp4",
   Home: "/videos/home.mp4",
   Books: "/videos/books.mp4",
-  Beauty: "/videos/beauty.mp4",
+  Beauty: "/videos/beauty-products.mp4",
 };
 
 function Section({ title, subtitle, to, children }) {
@@ -37,12 +37,12 @@ function Section({ title, subtitle, to, children }) {
   );
 }
 
-// Hero background: real video (public/videos/hero.mp4) over a photo, with a brand-colour overlay
+// Hero background: real video (public/videos/hero-store.mp4) over a photo, with a brand-colour overlay
 function HeroMedia() {
   return (
     <div className="absolute inset-0">
-      <img src="/images/hero.jpg" alt="" className="kenburns absolute inset-0 h-full w-full object-cover" />
-      <AutoVideo src="/videos/hero.mp4" poster="/images/hero.jpg" className="anim-zoom-in absolute inset-0 h-full w-full object-cover" />
+      <img src="/images/hero-store.jpg" alt="" className="kenburns absolute inset-0 h-full w-full object-cover" />
+      <AutoVideo src="/videos/hero-store.mp4" poster="/images/hero-store.jpg" className="anim-zoom-in absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-r from-brand-950/95 via-brand-900/75 to-brand-700/30" />
       <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 via-transparent to-transparent" />
     </div>
