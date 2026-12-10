@@ -167,11 +167,21 @@
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* ---------- Home offer banners ---------- */
-.banner-slide { opacity: 0; transition: opacity .7s ease; pointer-events: none; }
-.banner-slide.is-active { opacity: 1; pointer-events: auto; }
+.banner-slide { opacity: 0; transform: scale(1.03); transition: opacity .8s ease, transform 1.2s ease; pointer-events: none; }
+.banner-slide.is-active { opacity: 1; transform: none; pointer-events: auto; }
 .banner-text { animation: fade-up .6s ease-out both; }
-.banner-photo { animation: banner-pop .7s cubic-bezier(.2,.8,.2,1.15) both; }
-@keyframes banner-pop { from { opacity: 0; transform: translateY(24px) scale(.85); } to { opacity: 1; transform: none; } }
+/* framed photos slide in one after another, then float gently */
+.banner-card { animation: banner-card-in .8s cubic-bezier(.2,.8,.2,1) both, banner-float 6s ease-in-out 1s infinite alternate; }
+.banner-card:nth-child(3) { animation-name: banner-card-in, banner-float-b; }
+@keyframes banner-card-in { from { opacity: 0; transform: translateX(40px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes banner-float { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+@keyframes banner-float-b { from { transform: translateY(-5px); } to { transform: translateY(2px); } }
+/* the active dot fills up like a timer */
+.banner-progress { width: 0; animation: banner-fill linear forwards; }
+@keyframes banner-fill { to { width: 100%; } }
+/* background colours drift slowly */
+.banner-bg { background-size: 160% 160%; animation: banner-drift 14s ease-in-out infinite alternate; }
+@keyframes banner-drift { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
 
 /* ---------- Brand ticker ---------- */
 .marquee { animation: marquee 38s linear infinite; }
@@ -202,7 +212,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .banner-slide { transition: none; }
-  .banner-text, .banner-photo { animation: none; }
+  .banner-text, .banner-card, .banner-bg, .banner-progress { animation: none; }
+  .banner-progress { width: 100%; }
+  .banner-slide { transform: none; }
   .marquee, .sheen::before { animation: none; }
   .title-line { transform: none; }
   .reveal.is-visible .title-line { animation: none; }

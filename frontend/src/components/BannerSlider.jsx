@@ -5,7 +5,8 @@ import { useToast } from "../context/ToastContext";
 
 // Marketplace-style offer banners (like Daraz / Amazon) built from real product photos.
 // Changes every few seconds, pauses on hover, has arrows, dots, keyboard and swipe support.
-const P = (name) => "/images/products/" + name + ".jpg";
+// [photo file, name shown under the photo]
+const P = (name, label) => ["/images/products/" + name + ".jpg", label];
 const SLIDES = [
   {
     tag: "Mega tech sale",
@@ -15,7 +16,7 @@ const SLIDES = [
     cta: "Shop electronics",
     to: "/products?category=Electronics&sort=discount",
     bg: "from-brand-900 via-brand-700 to-brand-500",
-    photos: [P("iphone-13-pro"), P("macbook-pro-14"), P("samsung-galaxy-s10")],
+    photos: [P("iphone-13-pro", "iPhone 13 Pro"), P("macbook-pro-14", "MacBook Pro 14"), P("samsung-galaxy-s10", "Galaxy S10")],
   },
   {
     tag: "New arrivals",
@@ -25,7 +26,7 @@ const SLIDES = [
     cta: "Shop sneakers",
     to: "/products?category=Clothing",
     bg: "from-[#3B2A14] via-[#7A5A2C] to-[#C9A15A]",
-    photos: [P("nike-air-jordan-1"), P("puma-future-rider"), P("off-white-sneakers")],
+    photos: [P("nike-air-jordan-1", "Nike Air Jordan 1"), P("puma-future-rider", "Puma Future Rider"), P("off-white-sneakers", "Off-White Sneakers")],
   },
   {
     tag: "Daily essentials",
@@ -35,7 +36,7 @@ const SLIDES = [
     cta: "Shop groceries",
     to: "/products?category=Groceries",
     bg: "from-[#1F3B12] via-[#3F6212] to-[#7DA33A]",
-    photos: [P("strawberry"), P("honey-jar"), P("apple")],
+    photos: [P("strawberry", "Fresh Strawberries"), P("honey-jar", "Pure Honey"), P("apple", "Red Apples")],
   },
   {
     tag: "Signature scents",
@@ -45,26 +46,36 @@ const SLIDES = [
     cta: "Shop beauty",
     to: "/products?category=Beauty",
     bg: "from-[#2A1730] via-[#5B3463] to-[#A9779B]",
-    photos: [P("dior-jadore"), P("chanel-coco-noir"), P("gucci-bloom")],
+    photos: [P("dior-jadore", "Dior J'adore"), P("chanel-coco-noir", "Chanel Coco Noir"), P("gucci-bloom", "Gucci Bloom")],
   },
 ];
 const SECONDS = 5;
 
-function Photos({ photos }) {
-  const spots = [
-    "right-[34%] top-[12%] w-[30%] -rotate-6",
-    "right-[4%] top-[6%] w-[36%] rotate-3",
-    "right-[20%] bottom-[6%] w-[28%] rotate-2",
-  ];
+// One framed product photo with its name (white photo inside a glass border)
+function Frame({ src, label, delay, big }) {
   return (
-    <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] sm:block" aria-hidden="true">
-      {photos.map((src, i) => (
-        <div key={src} className={"banner-photo absolute " + spots[i]} style={{ animationDelay: 120 + i * 120 + "ms" }}>
-          <div className="float-slow overflow-hidden rounded-2xl bg-white p-2 shadow-2xl ring-1 ring-black/5" style={{ animationDelay: -i * 2 + "s" }}>
-            <img src={src} alt="" className="aspect-square w-full rounded-xl object-contain" />
-          </div>
+    <div className="banner-card group/card h-full" style={{ animationDelay: delay + "ms" }}>
+      <div className="flex h-full flex-col rounded-2xl border border-white/35 bg-white/15 p-1.5 shadow-xl backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-white/70 hover:bg-white/25">
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-xl bg-white">
+          <img src={src} alt={label} className={"absolute inset-0 h-full w-full object-contain transition duration-500 group-hover/card:scale-110 " + (big ? "p-4" : "p-2.5")} />
         </div>
-      ))}
+        <div className={"truncate px-1.5 pt-1.5 text-center font-semibold text-white " + (big ? "text-sm" : "text-xs")}>{label}</div>
+      </div>
+    </div>
+  );
+}
+
+// Right side of a banner: one big photo + two smaller ones, each in its own frame (no overlap)
+function Photos({ photos }) {
+  const [main, ...rest] = photos;
+  return (
+    <div className="absolute inset-y-0 right-0 hidden w-[52%] items-center py-9 pr-16 sm:flex lg:w-[50%]">
+      <div className="grid h-full max-h-[290px] w-full grid-cols-[1.25fr_1fr] grid-rows-2 gap-3">
+        <div className="row-span-2"><Frame src={main[0]} label={main[1]} delay={150} big /></div>
+        {rest.map(([src, label], n) => (
+          <Frame key={src} src={src} label={label} delay={300 + n * 150} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -118,20 +129,22 @@ export default function BannerSlider() {
           {SLIDES.map((s, n) => (
             <div
               key={s.title}
-              className={"banner-slide absolute inset-0 bg-gradient-to-br text-white " + s.bg + (n === i ? " is-active" : "")}
+              className={"banner-slide banner-bg absolute inset-0 bg-gradient-to-br text-white " + s.bg + (n === i ? " is-active" : "")}
               aria-hidden={n !== i}
             >
               <div className="absolute -left-16 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
               <div className="absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-black/10 blur-2xl" />
+              <div className="spin-slow absolute -right-20 -top-20 h-64 w-64 rounded-full border border-dashed border-white/20" />
+              <div className="absolute bottom-8 left-1/2 h-24 w-24 rounded-full border border-white/10" />
               {n === i && <Photos photos={s.photos} />}
               {n === i && (
-                <div className="relative flex h-full max-w-md flex-col justify-center p-7 sm:p-10">
+                <div className="relative flex h-full max-w-md flex-col justify-center p-7 sm:max-w-[48%] sm:p-10">
                   <span className="banner-text badge w-fit border border-white/30 bg-white/10 uppercase tracking-[0.18em] text-white backdrop-blur" style={{ animationDelay: "60ms" }}>
                     {s.tag}
                   </span>
                   <h2 className="banner-text mt-3 text-3xl leading-tight !text-white sm:text-5xl" style={{ animationDelay: "140ms" }}>
                     {s.title}
-                    <span className="block text-accent-200">{s.highlight}</span>
+                    <span className="text-shine block">{s.highlight}</span>
                   </h2>
                   <p className="banner-text mt-3 text-sm text-white/85 sm:text-base" style={{ animationDelay: "220ms" }}>{s.text}</p>
                   <Link
@@ -158,10 +171,18 @@ export default function BannerSlider() {
               <button
                 key={s.title}
                 onClick={() => go(n)}
-                className={"h-2 rounded-full transition-all duration-300 " + (n === i ? "w-7 bg-white" : "w-2 bg-white/50 hover:bg-white/80")}
+                className={"relative h-2 overflow-hidden rounded-full transition-all duration-300 " + (n === i ? "w-10 bg-white/35" : "w-2 bg-white/50 hover:bg-white/80")}
                 aria-label={"Show offer: " + s.title}
                 aria-current={n === i}
-              />
+              >
+                {n === i && (
+                  <span
+                    key={"fill-" + i}
+                    className="banner-progress absolute inset-y-0 left-0 rounded-full bg-white"
+                    style={{ animationDuration: SECONDS + "s", animationPlayState: paused ? "paused" : "running" }}
+                  />
+                )}
+              </button>
             ))}
           </div>
         </div>
