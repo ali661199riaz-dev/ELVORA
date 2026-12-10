@@ -30,7 +30,7 @@ export default function ProductCard({ product, index = 0 }) {
       style={{ animationDelay: Math.min(index, 11) * 60 + "ms" }}
       className="anim-slide-up lift group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:border-accent-300"
     >
-      <div className="relative aspect-square overflow-hidden bg-slate-100">
+      <div className="card-shine relative aspect-square overflow-hidden bg-slate-100">
         <div className="h-full w-full transition duration-700 ease-out group-hover:scale-105">
           <ProductImage product={product} />
         </div>

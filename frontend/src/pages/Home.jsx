@@ -5,6 +5,7 @@ import { api } from "../api";
 import { ProductGrid } from "../components/ProductCard";
 import Reveal from "../components/Reveal";
 import AutoVideo from "../components/AutoVideo";
+import HeroStory from "../components/HeroStory";
 import CountUp from "../components/CountUp";
 import { useToast } from "../context/ToastContext";
 import { CATEGORY_THEME } from "../utils";
@@ -28,6 +29,7 @@ function Section({ title, subtitle, to, children }) {
       <div className="mb-6 flex items-end justify-between">
         <div>
           <h2 className="text-2xl">{title}</h2>
+          <span className="title-line mt-2 block h-0.5 w-14 rounded-full bg-gradient-to-r from-accent-400 to-accent-200" />
           {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
         </div>
         {to && (
@@ -41,14 +43,14 @@ function Section({ title, subtitle, to, children }) {
   );
 }
 
-// Hero background: real video (public/videos/hero-store.mp4) over a photo, with a brand-colour overlay
+// Hero background: the ELVORA story in real clips (browse, pack, courier, deliver), with a brand-colour overlay
 function HeroMedia() {
   return (
     <div className="absolute inset-0">
-      <img src="/images/hero-store.jpg" alt="" className="kenburns absolute inset-0 h-full w-full object-cover" />
-      <AutoVideo src="/videos/hero-store.mp4" poster="/images/hero-store.jpg" className="anim-zoom-in absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-r from-brand-950/95 via-brand-900/75 to-brand-700/30" />
-      <div className="absolute inset-0 bg-gradient-to-t from-brand-950/60 via-transparent to-transparent" />
+      <HeroStory />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-brand-950/95 via-brand-900/70 to-brand-900/20" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-950/70 via-transparent to-transparent" />
+      <div className="grain pointer-events-none absolute inset-0" />
     </div>
   );
 }
@@ -95,7 +97,7 @@ function FlashSale({ items, loading }) {
   const { h, m, s } = useCountdown();
   return (
     <Reveal className="mx-auto max-w-7xl px-4 pt-14">
-      <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-brand-500 p-6 shadow-lg ring-1 ring-accent-400/30 md:p-8">
+      <div className="sheen relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-brand-500 p-6 shadow-lg ring-1 ring-accent-400/30 md:p-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 text-white">
           <div>
             <div className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-accent-300">
@@ -293,16 +295,21 @@ const BRANDS = ["Apple", "Samsung", "Dell", "Nike", "Puma", "Gul Ahmed", "Khaadi
 function TopBrands() {
   return (
     <Section title="Top brands" subtitle="Original products from brands you trust">
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">
-        {BRANDS.map((b) => (
-          <Link
-            key={b}
-            to={"/products?brand=" + encodeURIComponent(b)}
-            className="lift flex h-16 items-center justify-center rounded-xl border border-slate-200 bg-white px-2 text-center font-display text-lg text-slate-700 shadow-sm hover:border-accent-300 hover:text-brand-700"
-          >
-            {b}
-          </Link>
-        ))}
+      {/* Endless brand ticker (pauses on hover); the second copy is only for the loop */}
+      <div className="marquee-mask overflow-hidden py-2">
+        <div className="marquee flex w-max gap-3">
+          {[...BRANDS, ...BRANDS].map((b, i) => (
+            <Link
+              key={b + i}
+              to={"/products?brand=" + encodeURIComponent(b)}
+              tabIndex={i >= BRANDS.length ? -1 : undefined}
+              aria-hidden={i >= BRANDS.length ? "true" : undefined}
+              className="lift flex h-16 w-40 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-2 text-center font-display text-lg text-slate-700 shadow-sm hover:border-accent-300 hover:text-brand-700"
+            >
+              {b}
+            </Link>
+          ))}
+        </div>
       </div>
     </Section>
   );
@@ -384,22 +391,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Floating real product photos */}
-          <div className="relative hidden h-[500px] md:block">
-            {[
-              ["/images/products/iphone-13-pro.jpg", "Smartphones", "left-6 top-0 w-56 -rotate-6", 0],
-              ["/images/products/nike-air-jordan-1.jpg", "Sneakers", "right-0 top-10 w-60 rotate-3", 500],
-              ["/images/products/dior-jadore.jpg", "Fragrances", "bottom-0 left-28 w-48 rotate-2", 1000],
-            ].map(([src, label, pos, delay]) => (
-              <div key={src} className={"absolute " + pos}>
-                <div className="float-slow anim-slide-up overflow-hidden rounded-3xl border border-white/20 bg-white/10 p-2 shadow-2xl backdrop-blur" style={{ animationDelay: delay + "ms" }}>
-                  <img src={src} alt={label} className="aspect-square w-full rounded-2xl object-cover" />
-                  <div className="px-2 pb-1 pt-2 text-sm font-semibold text-white">{label}</div>
-                </div>
-              </div>
-            ))}
-            <div className="spin-slow absolute right-16 bottom-10 h-24 w-24 rounded-full border border-dashed border-accent-300/50" />
-          </div>
         </div>
         <ChevronDown className="scroll-cue absolute bottom-6 left-1/2 hidden h-6 w-6 -translate-x-1/2 text-accent-200 md:block" aria-hidden="true" />
       </section>
