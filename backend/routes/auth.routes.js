@@ -66,11 +66,15 @@ router.post("/register", registerLimit, async (req, res) => {
   if (!/^\S+@\S+\.\S+$/.test(mail)) throw new BusinessError("Please enter a valid email address");
   checkPassword(password);
 
+  // Required for everyone: a Pakistani mobile number and a city (for delivery / pickup)
+  if (!/^03\d{2}-?\d{7}$/.test(String(phone || "").trim())) throw new BusinessError("Please enter a valid mobile number, like 0300-1234567");
+  if (!String(address?.city || "").trim()) throw new BusinessError("Please enter your city");
+  if (role === "seller" && !String(address?.street || "").trim()) throw new BusinessError("Please enter your pickup / business address");
+
   let storeData;
   if (role === "seller") {
     const storeName = String((store && store.name) || "").trim();
     if (storeName.length < 2) throw new BusinessError("Please enter your store name");
-    if (String(phone || "").trim().length < 7) throw new BusinessError("Please enter a phone number so customers and ELVORA can reach you");
     storeData = {
       name: storeName.slice(0, 60),
       description: String((store && store.description) || "").trim().slice(0, 400),

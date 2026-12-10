@@ -1,11 +1,17 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Check, Eye, EyeOff } from "lucide-react";
-import { ErrorBox } from "../components/Ui";
+import { ErrorBox, Req } from "../components/Ui";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { ACCOUNT_TYPES, AuthMediaPanel } from "../components/AccountType";
 import { homeFor } from "./Login";
+
+const Optional = () => <span className="font-normal text-slate-400">(optional)</span>;
+
+// Big cities first, so they are easy to pick (the customer can still type any city)
+const CITIES = ["Lahore", "Karachi", "Islamabad", "Rawalpindi", "Faisalabad", "Multan", "Peshawar", "Quetta", "Sialkot", "Gujranwala", "Hyderabad", "Bahawalpur", "Sargodha", "Abbottabad"];
+const PHONE = /^03\d{2}-?\d{7}$/;
 
 // 0..4 score used by the strength bar
 function passwordScore(p) {
@@ -49,6 +55,9 @@ export default function Register() {
     if (form.password.length < 8 || !/[A-Za-z]/.test(form.password) || !/[0-9]/.test(form.password)) {
       return setError("Use at least 8 characters with letters and numbers for your password");
     }
+    if (!PHONE.test(form.phone.trim())) return setError("Please enter a valid mobile number, like 0300-1234567");
+    if (!form.city.trim()) return setError("Please enter your city");
+    if (isSeller && !form.street.trim()) return setError("Please enter your pickup / business address");
     if (!agree) return setError("Please accept the terms to continue");
     setBusy(true);
     try {
@@ -76,7 +85,7 @@ export default function Register() {
 
       <div className="card p-6 sm:p-10">
         <h1 className="text-3xl">Create your account</h1>
-        <p className="mt-1 text-sm text-slate-500">Choose how you want to use ELVORA.</p>
+        <p className="mt-1 text-sm text-slate-500">Choose how you want to use ELVORA. Fields marked <span className="font-semibold text-red-500">*</span> are required.</p>
 
         {/* Account type cards */}
         <div role="radiogroup" aria-label="Account type" className="mt-6 grid grid-cols-2 gap-3">
@@ -115,30 +124,30 @@ export default function Register() {
             <div className="anim-slide-up grid gap-4 rounded-2xl border border-accent-200 bg-accent-50/60 p-4 sm:col-span-2 sm:grid-cols-2">
               <div className="text-xs font-semibold uppercase tracking-wide text-accent-800 sm:col-span-2">Store details</div>
               <div className="sm:col-span-2">
-                <label className="label" htmlFor="reg-store">Store name</label>
+                <label className="label" htmlFor="reg-store">Store name<Req /></label>
                 <input id="reg-store" className="input" required minLength="2" maxLength="60" value={form.storeName} onChange={set("storeName")} placeholder="e.g. Lahore Gadget House" />
               </div>
               <div className="sm:col-span-2">
-                <label className="label" htmlFor="reg-store-about">What do you sell? <span className="font-normal text-slate-400">(optional)</span></label>
+                <label className="label" htmlFor="reg-store-about">What do you sell? <Optional /></label>
                 <textarea id="reg-store-about" className="input" rows="2" maxLength="400" value={form.storeDescription} onChange={set("storeDescription")} placeholder="Phones, accessories and smart gadgets with warranty" />
               </div>
             </div>
           )}
 
           <div className="sm:col-span-2">
-            <label className="label" htmlFor="reg-name">{isSeller ? "Owner's full name" : "Full name"}</label>
+            <label className="label" htmlFor="reg-name">{isSeller ? "Owner's full name" : "Full name"}<Req /></label>
             <input id="reg-name" className="input" autoComplete="name" required maxLength="60" value={form.name} onChange={set("name")} placeholder="Ali Riaz" />
           </div>
           <div>
-            <label className="label" htmlFor="reg-email">Email</label>
+            <label className="label" htmlFor="reg-email">Email<Req /></label>
             <input id="reg-email" className="input" type="email" autoComplete="email" required value={form.email} onChange={set("email")} placeholder="you@example.com" />
           </div>
           <div>
-            <label className="label" htmlFor="reg-phone">Phone {!isSeller && <span className="font-normal text-slate-400">(optional)</span>}</label>
-            <input id="reg-phone" className="input" type="tel" autoComplete="tel" required={isSeller} minLength={isSeller ? 7 : undefined} value={form.phone} onChange={set("phone")} placeholder="0300-1234567" />
+            <label className="label" htmlFor="reg-phone">Mobile number<Req /></label>
+            <input id="reg-phone" className="input" type="tel" autoComplete="tel" required pattern="03[0-9]{2}-?[0-9]{7}" title="Like 0300-1234567" value={form.phone} onChange={set("phone")} placeholder="0300-1234567" />
           </div>
           <div className="sm:col-span-2">
-            <label className="label" htmlFor="reg-password">Password</label>
+            <label className="label" htmlFor="reg-password">Password<Req /></label>
             <div className="relative">
               <input id="reg-password" className="input pr-10" type={show ? "text" : "password"} autoComplete="new-password" required minLength="8" value={form.password} onChange={set("password")} placeholder="At least 8 characters, letters and numbers" />
               <button type="button" onClick={() => setShow(!show)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-600" aria-label={show ? "Hide password" : "Show password"}>
@@ -156,23 +165,26 @@ export default function Register() {
               </div>
             )}
           </div>
+          <div className="sm:col-span-2 mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{isSeller ? "Business address" : "Delivery address"}</div>
           <div className="sm:col-span-2">
-            <label className="label" htmlFor="reg-street">{isSeller ? "Pickup / business address" : "Street address"}</label>
+            <label className="label" htmlFor="reg-street">{isSeller ? "Pickup / business address" : "Street address"}{isSeller ? <Req /> : <> <Optional /></>}</label>
             <input id="reg-street" className="input" autoComplete="street-address" required={isSeller} value={form.street} onChange={set("street")} placeholder="House 12, Street 4" />
+            {!isSeller && <p className="mt-1 text-xs text-slate-400">You can also add it later at checkout.</p>}
           </div>
           <div>
-            <label className="label" htmlFor="reg-city">City</label>
-            <input id="reg-city" className="input" autoComplete="address-level2" required={isSeller} value={form.city} onChange={set("city")} placeholder="Lahore" />
+            <label className="label" htmlFor="reg-city">City<Req /></label>
+            <input id="reg-city" className="input" list="reg-city-list" autoComplete="address-level2" required value={form.city} onChange={set("city")} placeholder="Lahore" />
+            <datalist id="reg-city-list">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
           </div>
           <div>
-            <label className="label" htmlFor="reg-country">Country</label>
-            <input id="reg-country" className="input" autoComplete="country-name" value={form.country} onChange={set("country")} />
+            <label className="label" htmlFor="reg-country">Country<Req /></label>
+            <input id="reg-country" className="input" autoComplete="country-name" required value={form.country} onChange={set("country")} />
           </div>
 
           <label className="flex items-start gap-2 text-sm text-slate-600 sm:col-span-2">
             <input type="checkbox" className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-brand-600" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
             <span>
-              I agree to the ELVORA terms of use{isSeller ? " and seller policy (honest listings, on-time dispatch)" : ""}.
+              <Req /> I agree to the ELVORA terms of use{isSeller ? " and seller policy (honest listings, on-time dispatch)" : ""}.
             </span>
           </label>
 

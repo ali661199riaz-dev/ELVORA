@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
-import { ErrorBox } from "../components/Ui";
+import { ErrorBox, Req } from "../components/Ui";
 import { useAuth } from "../context/AuthContext";
 import { AccountTypeSwitch, AuthMediaPanel } from "../components/AccountType";
 
@@ -55,7 +55,7 @@ export default function Login() {
 
         <form onSubmit={submit} className="mt-6 space-y-4">
           <div>
-            <label className="label" htmlFor="login-email">Email</label>
+            <label className="label" htmlFor="login-email">Email<Req /></label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input id="login-email" className="input pl-9" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
@@ -63,7 +63,7 @@ export default function Login() {
           </div>
           <div>
             <div className="flex items-center justify-between">
-              <label className="label" htmlFor="login-password">Password</label>
+              <label className="label" htmlFor="login-password">Password<Req /></label>
               <Link to="/forgot-password" className="mb-1 text-xs font-semibold text-brand-600 hover:underline">Forgot password?</Link>
             </div>
             <div className="relative">
