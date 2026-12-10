@@ -41,7 +41,7 @@ export default function SearchBox() {
   };
 
   return (
-    <form onSubmit={submit} className="order-last flex w-full flex-1 md:order-none md:w-auto">
+    <form onSubmit={submit} className="order-last flex w-full basis-full md:order-none md:w-auto md:flex-1 md:basis-0">
       <div className="relative w-full max-w-xl" ref={box}>
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input

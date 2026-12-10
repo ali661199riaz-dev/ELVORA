@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Heart, LayoutDashboard, LogOut, Package, ShoppingCart, Store, User, UserCog } from "lucide-react";
+import { Flame, Heart, Home, LayoutDashboard, LogOut, Package, ShoppingCart, Store, User, UserCog } from "lucide-react";
 import SearchBox from "./SearchBox";
 import Logo from "./Logo";
 import { useUi } from "../context/UiContext";
 import { useWishlist } from "../context/WishlistContext";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import { CATEGORY_THEME } from "../utils";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { cart, clear } = useCart();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const activeCategory = pathname === "/products" ? new URLSearchParams(search).get("category") || "" : null;
   // Login and Sign up already have a Customer / Seller switch, so the seller button is not needed there
   const onAuthPage = pathname === "/login" || pathname === "/register";
   const ui = useUi();
@@ -46,6 +48,11 @@ export default function Navbar() {
         <SearchBox />
 
         <nav className="ml-auto flex items-center gap-1">
+          <NavLink to="/" end className={link}>
+            <span className="inline-flex items-center gap-1">
+              <Home className="h-4 w-4" /> <span className="hidden sm:inline">Home</span>
+            </span>
+          </NavLink>
           <NavLink to="/products" className={link}>
             Shop
           </NavLink>
@@ -136,6 +143,28 @@ export default function Navbar() {
             </div>
           )}
         </nav>
+      </div>
+
+      {/* Category bar (scrolls sideways on phones) */}
+      <div className="border-t border-slate-100 bg-white">
+        <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-1.5 text-sm">
+          <Link to="/products" className={"shrink-0 rounded-full px-3 py-1.5 font-semibold transition " + (activeCategory === "" ? "bg-brand-600 text-white" : "text-brand-700 hover:bg-brand-50")}>
+            All categories
+          </Link>
+          {Object.keys(CATEGORY_THEME).map((c) => (
+            <Link
+              key={c}
+              to={"/products?category=" + encodeURIComponent(c)}
+              className={"shrink-0 rounded-full px-3 py-1.5 transition " + (activeCategory === c ? "bg-brand-600 font-semibold text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900")}
+            >
+              <span className="mr-1" aria-hidden="true">{CATEGORY_THEME[c].emoji}</span>
+              {c}
+            </Link>
+          ))}
+          <Link to="/products?sort=discount" className="ml-auto shrink-0 rounded-full px-3 py-1.5 font-semibold text-rose-600 hover:bg-rose-50">
+            <Flame className="mr-1 inline h-4 w-4" />Deals
+          </Link>
+        </div>
       </div>
     </header>
   );
