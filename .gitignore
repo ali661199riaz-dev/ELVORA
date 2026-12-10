@@ -1,0 +1,22 @@
+# Installed packages (run "npm install" to get them back)
+node_modules/
+
+# Secret settings: NEVER upload these. backend/.env.example shows what to put in .env
+.env
+.env.*
+!.env.example
+
+# Built website (made by "npm run build" / REBUILD-WEBSITE.bat)
+frontend/dist/
+
+# Logs and system files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / tool settings
+.vscode/
+.idea/
+.claude/

@@ -1,0 +1,163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-ivory font-sans text-slate-800 antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-semibold tracking-tight text-slate-900;
+  }
+  /* Big headings use the ELVORA wordmark font (Marcellus has one weight, so no fake bold) */
+  h1, h2 {
+    @apply font-display font-normal;
+    letter-spacing: 0.01em;
+    font-synthesis: none;
+  }
+  ::selection {
+    @apply bg-accent-200 text-brand-700;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700;
+  }
+  .btn-gold {
+    @apply btn bg-accent-400 text-brand-700 shadow-sm hover:bg-accent-300;
+  }
+  .btn-dark {
+    @apply btn bg-brand-800 text-white hover:bg-brand-700;
+  }
+  .btn-outline {
+    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100;
+  }
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+  .input {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400
+           focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-slate-700;
+  }
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+  .th {
+    @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500;
+  }
+  .td {
+    @apply px-4 py-3 text-sm text-slate-700;
+  }
+}
+
+/* ---------- animations ---------- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+@keyframes kenburns {
+  from { transform: scale(1); }
+  to   { transform: scale(1.12); }
+}
+.reveal { opacity: 0; }
+.reveal.is-visible { animation: fade-up 0.7s ease-out forwards; }
+.float-slow { animation: float-y 6s ease-in-out infinite; }
+.kenburns { animation: kenburns 18s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; }
+  .reveal.is-visible, .float-slow, .kenburns { animation: none; }
+}
+
+/* ---------- more animations ---------- */
+@keyframes slide-in-right { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes slide-drawer  { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes pop-in        { from { opacity: 0; transform: scale(0.92) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes fade-in       { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shrink-bar    { from { width: 100%; } to { width: 0; } }
+@keyframes heart-pop     { 0% { transform: scale(1); } 40% { transform: scale(1.4); } 100% { transform: scale(1); } }
+@keyframes confetti-fall { 0% { transform: translateY(-20px) rotate(0); opacity: 1; } 100% { transform: translateY(420px) rotate(540deg); opacity: 0; } }
+@keyframes marquee       { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes bump          { 0%,100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+.anim-toast  { animation: slide-in-right 0.35s ease-out; }
+.anim-drawer { animation: slide-drawer 0.3s ease-out; }
+.anim-pop    { animation: pop-in 0.25s ease-out; }
+.anim-fade   { animation: fade-in 0.25s ease-out; }
+.anim-heart  { animation: heart-pop 0.35s ease-out; }
+.anim-bump   { animation: bump 0.4s ease-out; }
+.page-enter  { animation: fade-up 0.45s ease-out; }
+.marquee-track { animation: marquee 28s linear infinite; }
+.confetti { position: absolute; top: 0; width: 8px; height: 14px; animation: confetti-fall 2.4s ease-in forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-toast, .anim-drawer, .anim-pop, .anim-fade, .anim-heart, .anim-bump, .page-enter, .marquee-track, .confetti { animation: none; }
+}
+
+/* ---------- media and motion (photos, videos, sections) ---------- */
+@keyframes shimmer     { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+@keyframes slide-up    { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes zoom-in     { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: scale(1); } }
+@keyframes spin-slow   { to { transform: rotate(360deg); } }
+@keyframes shine       { from { background-position: 200% center; } to { background-position: -200% center; } }
+@keyframes drift       { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(30px,-20px) scale(1.08); } 66% { transform: translate(-20px,15px) scale(0.95); } }
+@keyframes pulse-ring  { 0% { box-shadow: 0 0 0 0 rgba(217,183,121,0.55); } 100% { box-shadow: 0 0 0 18px rgba(217,183,121,0); } }
+@keyframes word-in     { from { opacity: 0; transform: translateY(0.6em) rotate(2deg); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes scroll-cue  { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(10px); opacity: 0; } 100% { opacity: 0; } }
+
+.shimmer {
+  background: linear-gradient(90deg, #ede6d8 25%, #f7f4ee 50%, #ede6d8 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.anim-slide-up { animation: slide-up 0.5s ease-out both; }
+.anim-zoom-in  { animation: zoom-in 1.2s ease-out both; }
+.spin-slow     { animation: spin-slow 22s linear infinite; }
+.blob-drift    { animation: drift 16s ease-in-out infinite; }
+.pulse-ring    { animation: pulse-ring 1.8s ease-out infinite; }
+.word-in       { display: inline-block; animation: word-in 0.7s cubic-bezier(.2,.7,.2,1) both; }
+.scroll-cue    { animation: scroll-cue 1.8s ease-in-out infinite; }
+.text-shine {
+  background: linear-gradient(110deg, #D9B779 20%, #fff6e0 40%, #D9B779 60%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 5s linear infinite;
+}
+/* Cards that lift and show a soft gold glow on hover */
+.lift { transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
+.lift:hover { transform: translateY(-6px); box-shadow: 0 18px 40px -18px rgba(15,61,62,.45); }
+/* Reveal variants (used with <Reveal variant="...">) */
+.reveal-left.is-visible  { animation: slide-in-left 0.7s ease-out forwards; }
+.reveal-zoom.is-visible  { animation: zoom-in 0.8s ease-out forwards; }
+@keyframes slide-in-left { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .shimmer, .anim-slide-up, .anim-zoom-in, .spin-slow, .blob-drift, .pulse-ring, .word-in, .scroll-cue, .text-shine,
+  .reveal-left.is-visible, .reveal-zoom.is-visible { animation: none; }
+  .text-shine { color: #D9B779; }
+  .lift:hover { transform: none; }
+  .reveal-left, .reveal-zoom { opacity: 1; }
+}
+
+/* Printing (invoice): hide pop-ups and floating buttons */
+@media print {
+  body { background: #fff; }
+  .fixed { display: none !important; }
+}
