@@ -145,7 +145,8 @@ export default function Navbar() {
         </nav>
       </div>
 
-      {/* Category bar (scrolls sideways on phones) */}
+      {/* Category bar: only inside the shop (scrolls sideways on phones) */}
+      {activeCategory !== null && (
       <div className="border-t border-slate-100 bg-white">
         <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-1.5 text-sm">
           <Link to="/products" className={"shrink-0 rounded-full px-3 py-1.5 font-semibold transition " + (activeCategory === "" ? "bg-brand-600 text-white" : "text-brand-700 hover:bg-brand-50")}>
@@ -166,6 +167,7 @@ export default function Navbar() {
           </Link>
         </div>
       </div>
+      )}
     </header>
   );
 }
